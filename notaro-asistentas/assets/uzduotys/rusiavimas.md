@@ -1,7 +1,7 @@
 ---
 name: notaro-artefaktas-rusiavimas
 taskId: notaro-artefaktas-rusiavimas
-title: Notaro asistentas: laiškų rūšiavimas
+title: Notaro artefaktas: laiškų rūšiavimas
 cron: "7 * * * *"
 modelis: Sonnet
 description: Rūšiuoja biuro laiškus (IMAP biuras) ir rašo laiškus bei užduotis į artefaktą Notaro asistentas. Nieko nesiunčia.
