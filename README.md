@@ -19,7 +19,7 @@ Viename skile: programa „Notaro asistentas“ (Claude artefaktas su duomenų b
    ```
 3. Atidarykite Claude › skirtukas **Code** › naujas pokalbis ir parašykite:
    **`Notaro asistentas: įdiek programą`**
-4. Claude sukurs jūsų programą, užpildys pradinius duomenis ir sukurs 4 užduotis (išjungtas), tada paprašys prijungti paštą: uždaryti Claude, paleisti `Paleisti.bat`, įvesti paskyrą **`biuras`**, adresą ir slaptažodį (slaptažodį įvedate tik jūs).
+4. Claude sukurs jūsų programą, užpildys pradinius duomenis, paprašys pokalbyje įjungti leidimų režimą **Auto** ir sukurs 4 užduotis (išjungtas, Auto režimu), tada paprašys prijungti paštą: uždaryti Claude, paleisti `Paleisti.bat`, įvesti paskyrą **`biuras`**, adresą ir slaptažodį (slaptažodį įvedate tik jūs).
 5. Vėl atidarykite Claude › Code: **`Notaro asistentas: tęsk įdiegimą`**. Claude patikrins paštą ir parašys, ką daryti toliau (bendrinimas, nustatymai, užduočių įjungimas).
 
 ## Kas yra viduje

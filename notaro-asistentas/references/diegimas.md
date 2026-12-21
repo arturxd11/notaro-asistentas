@@ -33,11 +33,14 @@ Jei žmogus rašo „tęsk įdiegimą“ – eik tiesiai į 6 žingsnį; „pati
 1. `db_list` `biblioteka` – jei tuščia, įrašyk iš `biblioteka.json` (vienas `db_write`, 10 `set` op, be `ifVersion`): `biblioteka/<kodas>` = `{kodas, pavadinimas, raktazodziai, atsakymas: "", papildyti: "", nuoroda: "", patvirtino: "", data: "", busena: "juodrastis", siule: "", kas: "Claude (įdiegimas)", atnaujinta: <ta pati `Get-Date -Format o` reikšmė kaip 2.5>}`. Tai tik temos be atsakymų – atsakymus įrašo ir patvirtina notaras programoje (Biblioteka).
 2. Daugiau nieko nerašyk: užduotys, laiškai, žmonės, rolės, nustatymai – tušti; juos įveda žmonės programoje („⚙️ Nustatymai“). Savininkas be įrašo rolėse = administratorius.
 
-## 4. Claude užduotys (4, IŠJUNGTOS)
+## 4. Claude užduotys (4, IŠJUNGTOS, leidimų režimas Auto)
+Užduotis išsaugoma tokiu leidimų režimu, kokiu veikia šis pokalbis. Kad užduotys veiktų be klausimų „leisti?“, jos turi būti **Auto** režimu.
+0. Prieš kurdamas užduotis paprašyk žmogaus: pokalbio laukelio apačioje esančiame leidimų režimo pasirinkime (permission mode) pasirinkti **Auto** ir atsakyti „gerai“. Pats režimo nekeisk. Lauk atsakymo.
 1. `list_scheduled_tasks`. Kiekvienam failui `<SKILAS>\assets\uzduotys\<raktas>.md` (rusiavimas, paskyrimai, rytine, priminimai):
    - Jei `taskId` iš failo viršaus jau yra – nekurk, nekeisk, nekurk kopijų; tik pranešk.
    - Kitaip `create_scheduled_task`: `taskId`, `title`, `description` – iš failo viršaus; `cronExpression` = `cron` reikšmė be kabučių; `model` = `claude-sonnet-5-5` (jei atmetama – Sonnet id iš klaidoje pateikto sąrašo); `prompt` = **tekstas po antrosios `---` eilutės, be tuščių eilučių pradžioje ir gale, kitaip nieko nekeičiant**. Raktų `name` ir `modelis` nenaudok.
    - Užduotis sukuriama **įjungta**, todėl **kitas kvietimas po kiekvieno sukūrimo** – `update_scheduled_task` su `enabled: false`. Tik tada kurk kitą užduotį.
+   - Perskaityk `create_scheduled_task` atsakymą: ar užduotis išsaugota Auto režimu. Jei ne (pvz. pokalbis ne Auto) – užduoties netrink; įsimink ir 7 žingsnyje pasakyk žmogui: Code › Scheduled › užduotis › **Edit** › leidimų režimas **Auto** › Save.
 2. Pasakyk: užduotys veikia tik kai kompiuteris įjungtas ir Claude programa atidaryta.
 
 ## 5. Paštas (žmogus tai daro pats)
@@ -62,5 +65,5 @@ Trumpai ir aiškiai:
 - **Bendrinimas** (Share, programos viršuje): notarui ir administratoriams – **Editor**, darbuotojams – **Contributor**. Visi turi turėti tos pačios organizacijos Claude paskyras.
 - Programoje „⚙️ Nustatymai“: įrašyti darbuotojų vardus (registras), vartotojus, roles ir el. paštus; jei reikia – kalendorių ir OneDrive aplanką.
 - Bibliotekoje: įrašyti atsakymus T01–T10 ir patvirtinti.
-- Užduotys sukurtos išjungtos: pirmą kartą kiekvienai Code › Scheduled › **Run now**, leisti įrankius („Always allow“), patikrinti puslapyje „Logai“, tada įjungti (Enabled).
+- Užduotys sukurtos išjungtos, leidimų režimas Auto (arba – kurių nepavyko – kaip pakeisti per Edit). Pirmą kartą kiekvienai Code › Scheduled › **Run now**, patikrinti puslapyje „Logai“, tada įjungti (Enabled). Jei vis tiek paklausia leidimo – „Always allow“.
 - Kas nepavyko ar praleista (jei kas).
