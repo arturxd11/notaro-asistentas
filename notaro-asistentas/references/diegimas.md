@@ -1,0 +1,64 @@
+# D. Įdiegimas naujoje sistemoje
+
+Paleidžiama žodžiais „Notaro asistentas: įdiek programą“ (arba „tęsk įdiegimą“, „patikrink įdiegimą“). Vykdoma **Claude programos skirtuke Code** kompiuteryje, kuriame veiks pašto užduotys. Žmogus, kuris diegia, tampa programos **savininku** (administratoriumi).
+
+Šio skillo aplankas toliau vadinamas `<SKILAS>` – paprastai `%USERPROFILE%\.claude\skills\notaro-asistentas`. Tikrą kelią sužinok PowerShell: `$env:USERPROFILE`.
+
+## Taisyklės
+- Bendraujant kalbėk ta kalba, kuria rašo žmogus. Programos pavadinimai – lietuviškai.
+- **Slaptažodžių niekada neįvedinėk ir neprašyk** – juos žmogus įveda pats pašto prijungimo lange.
+- Nieko nesiųsk, užduočių nepaleisk (Run now nespausk), užduočių neįjunk – tai daro žmogus.
+- Svetimų artefaktų, užduočių ar pašto paskyrų netrink ir nekeisk. Jei kažkas jau yra – pranešk ir praleisk tą žingsnį.
+- Šiame režime leidžiama: `mcp__claude-artifacts__*` (publikuoti, deklaruoti, db), `mcp__scheduled-tasks__*`, `mcp__imap__imap_list_accounts`, Read/Write/Edit, PowerShell tik `$env:USERPROFILE` ir `Get-Date -Format o`.
+- Kiekvieno žingsnio pabaigoje trumpai pasakyk, kas padaryta.
+
+## 1. Patikrinimas
+1. Perskaityk `<SKILAS>\konfig.md`.
+   - Jei `slug` jau užpildytas – programa jau įdiegta. Paklausk žmogaus: tęsti nuo pašto (5 žingsnis) / tik patikrinti (7 žingsnis) / nieko nedaryti. **Antros programos nekurk.**
+2. Patikrink, ar yra įrankiai `mcp__claude-artifacts__publish_files`, `declare_capabilities`, `db_write` ir `mcp__scheduled-tasks__create_scheduled_task` (jei atidėti – įkelk per ToolSearch). Jei nėra – sustok ir pasakyk, ko trūksta (artefaktai veikia tik su organizacijos Claude paskyra ir Claude programa kompiuteryje).
+3. Patikrink, ar yra failai `<SKILAS>\assets\index.html`, `deklaracija.json`, `biblioteka.json`, `uzduotys\*.md` (4), `pasto_prijungimas\Paleisti.bat`, `pasto_prijungimas\pasto_serveris.zip`. Jei `pasto_serveris.zip` mažesnis nei 1 MB – tai Git LFS nuoroda, o ne failas: pasakyk, kad reikia `git lfs pull` saugykloje ir skilą nukopijuoti iš naujo.
+
+## 2. Sukurk programą (savo artefaktą)
+1. `guide` su `topic: "pages"` (jei šioje sesijoje dar neskaitei).
+2. Perskaityk visą `<SKILAS>\assets\index.html` (publikuojamas failas turi būti perskaitytas).
+3. `publish_files` **be slug** (naujas artefaktas): `title: "Notaro asistentas"`, `icon: "notary"` (ar kitas trumpas žodis, pvz. `tasks`), `files: [{as: "index.html", path: "<SKILAS>\assets\index.html"}]`. Įsimink grąžintą **slug**, **version** ir **nuorodą** (`https://claude.ai/artifact/...`).
+4. `read_declaration` → `declare_capabilities` su `base_version` = ką tik gauta versija ir `capabilities` = visas `deklaracija.json` turinys.
+   - Jei atmetama dėl `Microsoft 365` (šioje organizacijoje nėra tokio konektoriaus) – kartok be rakto `mcp` ir pasakyk žmogui: Excel išsaugoti į OneDrive neveiks (atsisiųsti Excel veiks), Outlook kalendorius užduotyse neveiks.
+5. Įrašyk į `<SKILAS>\konfig.md` (Edit): `slug`, `nuoroda`, `idiegta` (data `Get-Date -Format o`).
+   - Jei skilas yra kitame aplanke nei `%USERPROFILE%\.claude\skills\notaro-asistentas` – pasakyk tai žmogui: užduotys ieško skilo būtent ten.
+
+## 3. Pradiniai duomenys
+1. `db_list` `biblioteka` – jei tuščia, įrašyk iš `biblioteka.json` (vienas `db_write`, 10 `set` op, be `ifVersion`): `biblioteka/<kodas>` = `{kodas, pavadinimas, raktazodziai, atsakymas: "", papildyti: "", nuoroda: "", patvirtino: "", data: "", busena: "juodrastis", siule: "", kas: "Claude (įdiegimas)", atnaujinta: <dabar>}`. Tai tik temos be atsakymų – atsakymus įrašo ir patvirtina notaras programoje (Biblioteka).
+2. Daugiau nieko nerašyk: užduotys, laiškai, žmonės, rolės, nustatymai – tušti; juos įveda žmonės programoje („⚙️ Nustatymai“). Savininkas be įrašo rolėse = administratorius.
+
+## 4. Claude užduotys (4, IŠJUNGTOS)
+1. `list_scheduled_tasks`. Kiekvienam failui `<SKILAS>\assets\uzduotys\<raktas>.md` (rusiavimas, paskyrimai, rytine, priminimai):
+   - Jei `taskId` iš failo viršaus jau yra – nekurk, nekeisk, nekurk kopijų; tik pranešk.
+   - Kitaip `create_scheduled_task`: `taskId`, `title`, `description`, `cronExpression` = `cron` iš failo viršaus; `model` = Sonnet id iš programos modelių sąrašo (pvz. `claude-sonnet-5-5`); `prompt` = **visas tekstas po antrąja `---` eilute, tiksliai, nieko nekeičiant**.
+   - Iškart po sukūrimo `update_scheduled_task` → `enabled: false`.
+2. Pasakyk: užduotys veikia tik kai kompiuteris įjungtas ir Claude programa atidaryta.
+
+## 5. Paštas (žmogus tai daro pats)
+Pašto serveris – IMAP (tinka bet kuri pašto dėžutė su IMAP). Prijungimo langas įrašo paskyrą Claude konektoriui `imap`. Paskyros vardas **turi būti `biuras`** – ją naudoja visos užduotys.
+
+Pasakyk žmogui tiksliai, žingsnis po žingsnio:
+1. Uždarykite Claude programą visiškai (ir sistemos dėkle prie laikrodžio – Quit). Langas neveikia, kol Claude atidarytas.
+2. Atidarykite aplanką `<SKILAS>\assets\pasto_prijungimas` ir du kartus spustelėkite `Paleisti.bat`.
+3. Lange: paskyros vardas `biuras`, biuro pašto adresas ir slaptažodis. Serverį langas suranda pats. Išsaugokite ir palaukite, kol langas parodys, kad prisijungti pavyko (eilutė neturi likti raudona).
+4. Vėl atidarykite Claude › Code ir parašykite: „Notaro asistentas: tęsk įdiegimą“.
+
+Čia sustok ir lauk.
+
+## 6. Tęsinys po pašto prijungimo
+(Ateini čia, kai `konfig.md` slug jau yra ir žmogus prašo tęsti ar patikrinti.)
+1. Patikrink, ar yra 4 užduotys (`list_scheduled_tasks`); trūkstamas sukurk pagal 4 žingsnį.
+2. `mcp__imap__imap_list_accounts` (įkelk per ToolSearch). Turi būti paskyra `biuras`. Jei įrankio nėra arba `biuras` nėra – paprašyk pakartoti 5 žingsnį; jei vėl nepavyksta – paleisti `pasto_prijungimas\Diagnostika.bat` ir atsiųsti ataskaitą iš Darbalaukio administratoriui (slaptažodžių joje nėra).
+
+## 7. Galutinė ataskaita žmogui
+Trumpai ir aiškiai:
+- Programos nuoroda (iš `konfig.md`) – atidaryti ir prisijungti pirmam (savininkas).
+- **Bendrinimas** (Share, programos viršuje): notarui ir administratoriams – **Editor**, darbuotojams – **Contributor**. Visi turi turėti tos pačios organizacijos Claude paskyras.
+- Programoje „⚙️ Nustatymai“: įrašyti darbuotojų vardus (registras), vartotojus, roles ir el. paštus; jei reikia – kalendorių ir OneDrive aplanką.
+- Bibliotekoje: įrašyti atsakymus T01–T10 ir patvirtinti.
+- Užduotys sukurtos išjungtos: pirmą kartą kiekvienai Code › Scheduled › **Run now**, leisti įrankius („Always allow“), patikrinti puslapyje „Logai“, tada įjungti (Enabled).
+- Kas nepavyko ar praleista (jei kas).

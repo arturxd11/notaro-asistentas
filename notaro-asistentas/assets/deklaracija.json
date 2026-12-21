@@ -1,0 +1,18 @@
+{
+  "db": {"rules": [
+    {"path":"nustatymai","read":"view","write":"admin"},
+    {"path":"busena","read":"view","write":"admin"},
+    {"path":"profiliai","read":"view","write":"owner"},
+    {"path":"profiliai/{self}","read":"view","write":"interact"},
+    {"path":"nedarbo","read":"view","write":"admin"},
+    {"path":"nedarbo/{self}","read":"view","write":"interact"},
+    {"path":"pradinis","read":"view","write":"admin"},
+    {"path":"kalendorius","read":"view","write":"admin"},
+    {"path":"biblioteka","read":"view","write":"admin"}
+  ]},
+  "user": {"scopes": ["profile","email"]},
+  "mcp": {"servers": [{"server":"Microsoft 365","tools":["sharepoint_folder_search","sharepoint_upload_file"]}]},
+  "downloads": {},
+  "sample": {},
+  "ui": {"claims": "all"}
+}

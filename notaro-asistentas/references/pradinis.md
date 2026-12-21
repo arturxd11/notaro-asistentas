@@ -1,0 +1,28 @@
+# B4. Pradinis sąrašas (vieną kartą, pagal prašymą)
+
+Tikslas: surasti biuro pašte **atviras bylas** (neužbaigtas užklausas), kad jos atsirastų programoje. Claude tik **paruošia kandidatų sąrašą**. Užduotis iš jo kuria žmonės programoje (Užduotys › „Pradinis sąrašas“), pažymėdami, kas tikrai atvira.
+
+## Kada vykdoma
+- Programoje vadovas paspaudžia „Paprašyti Claude paruošti sąrašą“ → `busena/pradinis` = `{prasymoId, savaites, prasyta, kas, busena: "laukiama"}`.
+- Valandinis rūšiavimas (B1, 8a punktas) arba žmogus pokalbyje („paruošk pradinį sąrašą“) vykdo šią instrukciją, **tik jei** `busena/pradinis.busena` = `"laukiama"`. Kitaip nieko nedaryk (pokalbyje – pasakyk, kad programoje pirma reikia paspausti mygtuką, arba paklausk, ar įrašyti prašymą už žmogų).
+
+## Eiga
+1. `db_get busena/pradinis` → įsimink `version`, `prasymoId`, `savaites` (jei nėra – 4). `db_write` update su `ifVersion`: `{busena: "vykdoma", pradeta: <dabar>}`. Jei įrašyti nepavyko (kitas jau vykdo) – sustok.
+2. Perskaityk `uzduotys` (`db_list`). Klientai (kontaktai), kurie jau turi **atvirą** užduotį (būsena ne `atlikta` ir ne `atsaukta`), kandidatais nebūna. Taip pat praleisk kontaktus, kurie jau yra `pradinis` kolekcijoje be sprendimo (`sprendimas` tuščias) – nedubliuok.
+3. `imap_connect` (`biuras`). Laiškai per `savaites` savaičių: `imap_search_emails` (`since`), aplankai `INBOX` ir `\Sent` (aplanką rask per `imap_list_folders` pagal `specialUse`). Praleisk šlamštą, naujienlaiškius, sistemų ir automatinius pranešimus (`no-reply`), vidinius biuro laiškus.
+4. Sugrupuok pagal klientą (el. paštą) ir bylą (tą pačią paslaugą arba tą pačią giją: `In-Reply-To`/`References`).
+5. Kiekvienai grupei nuspręsk, ar byla **gali būti atvira**:
+   - atvira – paskutinis laiškas kliento ir į jį neatsakyta; arba atsakyta, bet darbas nebaigtas (laukiama dokumentų, derinamas laikas, ruošiamas projektas);
+   - ne atvira – aiškiai baigta (padėkojo po sandorio, persigalvojo, į paprastą klausimą atsakyta ir klientas daugiau nerašė).
+   Jei abejoji – įtrauk (žmogus atmes).
+6. Kiekvienam kandidatui `db_write` set (be `ifVersion`, jei naujas) `pradinis/{raktas}`, kur `raktas` = paskutinio laiško `Message-ID` be `<` `>`, sutvarkytas kaip `laiskai` id (žr. `duomenu-schema.md`):
+   `{klientas, kontaktas, paslauga (viena iš nustatymų sąrašo, kitaip "Kita"), tema, klausimas (1 sakinys), kodelAtvira (1 sakinys), paskutinisLaiskas (ISO), paskutinisRase: "klientas"|"biuras", terminas: "YYYY-MM-DD"|null (tik jei laiške aiški vizito/sandorio data), laiskoId, pokalbioId, prasymoId, sprendimas: ""}`.
+   Iki 50 įrašų viename `db_write`; tarp didelių kvietimų palauk ~2 s. Jei toks dokumentas jau yra su sprendimu – jo nekeisk.
+7. `busena/pradinis` update (su nauju `ifVersion`): `{busena: "paruosta", sugeneruota: <dabar>, kiek: <kandidatų skaičius>, perziureta: <laiškų skaičius>}`. Jei nepavyko (IMAP neatsako ir pan.) – `{busena: "klaida", zinute: "<trumpai, kas nepavyko>"}`.
+8. `logai` įrašas `{tipas: "claude_uzduotis", uzduotis: "pradinis", kada, rezultatas: "Peržiūrėta N laiškų, kandidatų M, praleista K (jau programoje)", klaidos}`.
+
+## Draudimai
+- Tik skaityk paštą: nesiųsk, nekurk juodraščių, nedėk raktažodžių.
+- Užduočių (`uzduotys`) **nekurk ir nekeisk** – jas kuria žmonės programoje.
+- Rašyk tik `pradinis/*`, `busena/pradinis`, `logai`.
+- `klausimas` ir `kodelAtvira` – be asmens kodų, dokumentų numerių, sumų, sveikatos duomenų. Nesugalvok to, ko nėra laiškuose.
