@@ -81,7 +81,7 @@ Kam priklauso: `nedarbo/{id}` → `nustatymai/roles.vartotojai[id].registroVarda
 Rašyti gali tik pats žmogus (savo dokumentą) ir Editor lygio vartotojai. Claude užduotys šios kolekcijos nekeičia.
 
 ## `pradinis/{raktas}` ir `busena/pradinis`
-Pradinio sąrašo kandidatai (B4, `pradinis.md`): `klientas, kontaktas, paslauga, tema, klausimas, kodelAtvira, paskutinisLaiskas, paskutinisRase, terminas, laiskoId, pokalbioId, prasymoId, sprendimas` (`""` | `itraukta` | `atmesta`), `kas`, `kada`, `uzduotis` (sukurtos užduoties numeris). Sprendimus įrašo programa. Iš kandidato sukurtos užduoties `saltinis` = `"pradinis"`.
+Pradinio sąrašo kandidatai (B4, `pradinis.md`): `klientas, kontaktas, paslauga, tema, klausimas, kodelAtvira, paskutinisLaiskas, paskutinisRase, terminas, laiskoId, pokalbioId, prasymoId, sprendimas` (`""` | `itraukta` | `atmesta`), `kas`, `kada`, `uzduotis` (sukurtos užduoties numeris). Sprendimus įrašo programa. Iš kandidato sukurtos užduoties `saltinis` = `"pradinis"`. Kandidato `laiskoId` = paskutinio **kliento** laiško Message-ID (sutvarkytas kaip `laiskai` id), programa jį perkelia į užduotį.
 `busena/pradinis`: `{prasymoId, savaites, prasyta, kas, busena: laukiama|vykdoma|paruosta|klaida|"", pradeta, sugeneruota, kiek, perziureta, zinute}`.
 
 ## `kalendorius/nuotrauka` (rašo Claude, B5)
