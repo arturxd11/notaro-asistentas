@@ -13,7 +13,7 @@
 - Pateik nuorodą į užduotį: `<programos nuoroda iš konfig.md>#u-2026-0012` (numeris mažosiomis).
 - **Sąvokos – tokios pat kaip programoje** (kad atsakymas sutaptų su skirtukais „Pradelstos“, „Nepaskirtos“):
   - **atvira** – `busena` ne `atlikta` ir ne `atsaukta`. Archyvuotos (žr. `nustatymai/bendri.archyvasPoDienu`) visada uždarytos, todėl į atviras nepatenka.
-  - **pradelsta** – atvira, `terminas` netuščias ir **mažesnis už šiandienos datą** (Vilniaus laiku, `Get-Date -Format o`). Be termino – nepradelsta. Šiandienos terminas – dar nepradelstas, net jei `terminoLaikas` jau praėjo (galima paminėti atskirai „šiandien terminas“). Praėjęs vizitas (`vizitoData`) pats savaime pradelsta nelaikomas.
+  - **pradelsta** – atvira, `terminas` netuščias ir **mažesnis už šiandienos datą** (Vilniaus laiku – laiko komandos 1 eilutė, SKILL.md 2 taisyklė). Be termino – nepradelsta. Šiandienos terminas – dar nepradelstas, net jei `terminoLaikas` jau praėjo (galima paminėti atskirai „šiandien terminas“). Praėjęs vizitas (`vizitoData`) pats savaime pradelsta nelaikomas.
   - **nepaskirta** – atvira ir `atsakingas` tuščias. Lentelėje rodyk „Nepaskirta“, ne tuščią langelį.
 - **Tvarka sąraše:** pradelstos ir kitos su terminu – pagal `terminas` (+`terminoLaikas`), seniausias pirmas; be termino – gale, pagal `gavimoData` (naujausios pirma). Daugiau nei 15 eilučių – rodyk 15 ir parašyk, kiek dar yra, bei nuorodą į programos skirtuką.
 

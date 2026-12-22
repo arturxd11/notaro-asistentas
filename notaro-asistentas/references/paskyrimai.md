@@ -3,7 +3,7 @@
 Tikslas: kai užduočiai paskiriamas (ar pakeičiamas) atsakingas, išsiųsti jam trumpą laišką. Klientams – niekada nieko.
 
 ## Eiga
-0. `Get-Date -Format o`.
+0. Laiko komanda (SKILL.md 2 taisyklė).
 1. `db_get busena/paskyrimai` → `zinoma` (`{numeris: atsakingas}`). Jei dokumento ar lauko nėra – **pirmas paleidimas**: įrašyk `zinoma` = visų atvirų užduočių dabartiniai atsakingi, nieko nesiųsk (kad nebūtų pranešimų lavinos), pereik į 6.
 2. `db_query uzduotys` (`where busena not-in ["atlikta","atsaukta"]`, puslapiais). Paskyrimas = užduotis, kurios `atsakingas` netuščias ir skiriasi nuo `zinoma[numeris]`.
 3. Kiekvienam paskyrimui:

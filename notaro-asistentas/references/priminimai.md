@@ -3,7 +3,7 @@
 Tikslas: kiekvienam darbuotojui **išsiųsti** jo kitos darbo dienos klientų sąrašą (ir parodyti jį programoje „Naujienos“), o kiekvienam klientui paruošti **priminimo JUODRAŠTĮ** biuro pašto dėžutėje. **Klientams niekada nieko nesiunčiama** – juodraštį peržiūri ir išsiunčia darbuotojas.
 
 ## Eiga
-0. `Get-Date -Format o`; šiandiena Vilniaus laiku. Jei šiandien savaitgalis ar nedarbo diena (Lietuvos šventės: 01-01, 02-16, 03-11, 05-01, 06-24, 07-06, 08-15, 11-01, 11-02, 12-24, 12-25, 12-26, Velykos ir antroji Velykų diena; taip pat `nustatymai/bendri.nedarbo`) – nieko nekurk ir nesiųsk, pereik į 7 su rezultatu „Šiandien nedarbo diena“.
+0. Laiko komanda (SKILL.md 2 taisyklė); šiandiena Vilniaus laiku. Jei šiandien savaitgalis ar nedarbo diena (Lietuvos šventės: 01-01, 02-16, 03-11, 05-01, 06-24, 07-06, 08-15, 11-01, 11-02, 12-24, 12-25, 12-26, Velykos ir antroji Velykų diena; taip pat `nustatymai/bendri.nedarbo`) – nieko nekurk ir nesiųsk, pereik į 7 su rezultatu „Šiandien nedarbo diena“.
 1. **Vizitų diena D** = kita darbo diena po šiandienos (praleisk savaitgalius ir aukščiau išvardytas nedarbo dienas). Pvz. penktadienį D = pirmadienis.
    Jei `nustatymai/bendri.kalendorius.savaitgaliai` = `true`, imk **visas dienas nuo rytojaus iki D imtinai** (pvz. penktadienį – šeštadienio, sekmadienio ir pirmadienio vizitus). Toliau „D“ reiškia šį dienų intervalą; sąraše prie kiekvieno vizito rašyk datą.
 2. **Vizitai iš programos:** `db_query uzduotys` (atviros: `busena` ne `atlikta`/`atsaukta`) su `vizitoData` = D (arba D intervale). Kiekvienam: `numeris`, `vizitoData`, `vizitoLaikas`, `atsakingas`, `siuntejas`, `kontaktas`, `paslauga`, `laiskoId`, `laiskoTema`.

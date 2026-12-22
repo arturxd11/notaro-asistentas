@@ -7,7 +7,7 @@ Bendros taisyklės:
 - Kiekvienas `db_write` op dokumentui, kuris **jau yra**, turi `ifVersion` (versiją imk iš paskutinio `db_get`/`db_query`/`db_list`). Be jos arba jei dokumentas pasikeitė – visas kvietimas atmetamas: perskaityk iš naujo ir kartok.
 - Naujam dokumentui `ifVersion` nerašyk. Jei toks jau yra – kvietimas atmetamas (taip saugomasi nuo dublikatų).
 - Siųsk po vieną `db_write`; po kvietimo su daug op – palauk 2 s.
-- Laikai – ISO UTC (`2026-12-18T13:05:00Z`). Datos – `YYYY-MM-DD` Vilniaus laiku. Dabartinį laiką sužinok `Get-Date -Format o` (PowerShell) – nieko neišgalvok.
+- Laikai – ISO UTC (`2026-12-18T13:05:00Z`). Datos – `YYYY-MM-DD` Vilniaus laiku. Dabartinį laiką sužinok laiko komanda (PowerShell): `Get-Date -Format o; (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')` – 1 eilutė yra Vilniaus laikas (datoms), 2 eilutė – UTC (ISO laukams; perrašyk tiksliai, pats valandų neskaičiuok). Logo id `<YYYYMMDDHHMMSS>` – iš tos pačios UTC eilutės. Nieko neišgalvok.
 - Dokumento id leidžiami simboliai: raidės, skaitmenys ir `_ - . ~ : @ +`. Kitus pakeisk `_`, ilgis ≤ 190.
 - Viso DB ≤ 25 000 dokumentų – todėl istorija laikoma užduoties viduje, o logai trinami po 90 d.
 

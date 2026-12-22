@@ -6,7 +6,7 @@ Tikslas: (1) įrašyti į programą Outlook kalendoriaus nuotrauką (užimtumą)
 - `nustatymai/bendri.kalendorius` = `{ijungta, savininkas (kalendoriaus el. paštas), nuo, iki (darbo valandos HH:MM), trukme (min.), savaitgaliai}`. Jei `ijungta` ne `true` arba `savininkas` tuščias – nieko nedaryk, tik `busena/kalendorius` `{paskutinis, rezultatas: "Kalendorius išjungtas", ijungta: false}`.
 - Įrankiai: Microsoft 365 jungtis (`outlook_calendar_search`, `outlook_create_event`, `outlook_update_event`, `outlook_delete_event`). Kalendorius – `savininkas` (tai jungties paskyra; `calendarOwnerEmail` jam nenurodyk).
 - Laikas: visur Vilniaus laikas, formatas `YYYY-MM-DDTHH:MM` (be sekundžių ir laiko juostos). Jei jungtis grąžina UTC – perskaičiuok. Kuriant/keičiant susitikimą laiko juosta `FLE Standard Time` (`Europe/Vilnius` jungtis nepriima).
-- „Dabar“ – `Get-Date -Format o` tą akimirką, kai rašai (nespėliok, neapvalink į priekį).
+- „Dabar“ – laiko komanda (SKILL.md 2 taisyklė) tą akimirką, kai rašai (nespėliok, neapvalink į priekį).
 
 ## Eiga
 1. `db_get nustatymai/bendri`, `nustatymai/roles`, `db_list profiliai`, `db_list nedarbo`, `db_list vizitai` (tik `busena` = `"laukia"` vykdysi).

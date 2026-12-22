@@ -5,7 +5,7 @@ Ataskaita rodoma programoje (puslapis „Ataskaita“), **išsiunčiama el. paš
 ## Eiga
 Ataskaitoje (jei rašoma) pridėk eilutę „Šiandien nedirba: …“ pagal `nedarbo` kolekciją (vardas, iki kada) ir pažymėk, kurios atviros jų užduotys turi terminą per jų nedarbo dienas.
 
-0. `Get-Date -Format o`; šiandienos data Vilniaus laiku. Jei savaitgalis ar Lietuvos šventė (01-01, 02-16, 03-11, 05-01, 06-24, 07-06, 08-15, 11-01, 11-02, 12-24, 12-25, 12-26, antroji Velykų diena, `nustatymai/bendri.nedarbo`) – ataskaitos nerašyk, tik 3–4 punktai.
+0. Laiko komanda (SKILL.md 2 taisyklė); šiandienos data Vilniaus laiku. Jei savaitgalis ar Lietuvos šventė (01-01, 02-16, 03-11, 05-01, 06-24, 07-06, 08-15, 11-01, 11-02, 12-24, 12-25, 12-26, antroji Velykų diena, `nustatymai/bendri.nedarbo`) – ataskaitos nerašyk, tik 3–4 punktai.
 1. Surink iš `uzduotys` (visos atviros):
    - **Pradelstos:** `terminas` < šiandien.
    - **Šiandien:** `terminas` arba `vizitoData` = šiandien (su laiku).
