@@ -38,7 +38,7 @@ Užduotis išsaugoma tokiu leidimų režimu, kokiu veikia šis pokalbis. Kad už
 0. Prieš kurdamas užduotis paprašyk žmogaus: pokalbio laukelio apačioje esančiame leidimų režimo pasirinkime (permission mode) pasirinkti **Auto** ir atsakyti „gerai“. Pats režimo nekeisk. Lauk atsakymo.
 1. `list_scheduled_tasks`. Kiekvienam failui `<SKILAS>\assets\uzduotys\<raktas>.md` (rusiavimas, paskyrimai, rytine, priminimai):
    - Jei `taskId` iš failo viršaus jau yra – nekurk, nekeisk, nekurk kopijų; tik pranešk.
-   - Kitaip `create_scheduled_task`: `taskId`, `title`, `description` – iš failo viršaus; `cronExpression` = `cron` reikšmė be kabučių; `model` = `claude-sonnet-5-5` (jei atmetama – Sonnet id iš klaidoje pateikto sąrašo); `prompt` = **tekstas po antrosios `---` eilutės, be tuščių eilučių pradžioje ir gale, kitaip nieko nekeičiant**. Raktų `name` ir `modelis` nenaudok.
+   - Kitaip `create_scheduled_task`: `taskId`, `title`, `description` – iš failo viršaus; `cronExpression` = `cron` reikšmė be kabučių; `model` = `claude-sonnet-5-6` (jei atmetama – Sonnet id iš klaidoje pateikto sąrašo); `prompt` = **tekstas po antrosios `---` eilutės, be tuščių eilučių pradžioje ir gale, kitaip nieko nekeičiant**. Raktų `name` ir `modelis` nenaudok.
    - Užduotis sukuriama **įjungta**, todėl **kitas kvietimas po kiekvieno sukūrimo** – `update_scheduled_task` su `enabled: false`. Tik tada kurk kitą užduotį.
    - Perskaityk `create_scheduled_task` atsakymą: ar užduotis išsaugota Auto režimu. Jei ne (pvz. pokalbis ne Auto) – užduoties netrink; įsimink ir 7 žingsnyje pasakyk žmogui: Code › Scheduled › užduotis › **Edit** › leidimų režimas **Auto** › Save.
 2. Pasakyk: užduotys veikia tik kai kompiuteris įjungtas ir Claude programa atidaryta.

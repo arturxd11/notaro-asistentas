@@ -3,7 +3,7 @@ name: notaro-artefaktas-paskyrimai
 taskId: notaro-artefaktas-paskyrimai
 title: Notaro artefaktas: paskyrimų pranešimai
 cron: "5 7-19 * * 1-5"
-modelis: Sonnet
+modelis: Sonnet 5.6 (claude-sonnet-5-6)
 description: Siunčia darbuotojams pranešimus apie paskirtas užduotis (be el. pašto – juodraštis vadovams) ir vykdo vizitų prašymus Outlook kalendoriuje (B2 + B5).
 ---
 

@@ -3,7 +3,7 @@ name: notaro-artefaktas-priminimai
 taskId: notaro-artefaktas-priminimai
 title: Notaro artefaktas: popietės priminimai
 cron: "10 12 * * 1-5"
-modelis: Sonnet
+modelis: Sonnet 5.6 (claude-sonnet-5-6)
 description: Rytojaus klientų sąrašas darbuotojams (laiškas + Naujienos) ir priminimų JUODRAŠČIAI klientams iš artefakto Notaro asistentas (B6). Darbo dienomis ~12:10.
 ---
 

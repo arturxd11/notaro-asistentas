@@ -3,7 +3,7 @@ name: notaro-artefaktas-rytine
 taskId: notaro-artefaktas-rytine
 title: Notaro artefaktas: rytinė ataskaita
 cron: "10 8 * * 1-5"
-modelis: Sonnet
+modelis: Sonnet 5.6 (claude-sonnet-5-6)
 description: Rytinė ataskaita į artefaktą Notaro asistentas: laiškas ir pranešimas „Naujienose“ vadovams (notarui, administratoriams); senų logų valymas. Klientams ir darbuotojams nieko nesiunčia.
 ---
 
