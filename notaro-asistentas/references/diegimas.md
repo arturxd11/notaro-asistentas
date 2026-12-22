@@ -12,7 +12,13 @@ Jei žmogus rašo „tęsk įdiegimą“ – eik tiesiai į 6 žingsnį; „pati
 - Nieko nesiųsk, užduočių nepaleisk (Run now nespausk), užduočių neįjunk – tai daro žmogus.
 - Svetimų artefaktų, užduočių ar pašto paskyrų netrink ir nekeisk. Jei kažkas jau yra – pranešk ir praleisk tą žingsnį.
 - Šiame režime leidžiama: `mcp__claude-artifacts__*` (publikuoti, deklaruoti, db), `mcp__scheduled-tasks__*`, `mcp__imap__imap_list_accounts`, Read/Write/Edit, PowerShell tik `$env:USERPROFILE`, `Get-Date -Format o` ir failo dydžiui `(Get-Item '<kelias>').Length`.
+- 0 žingsnyje papildomai leidžiamos saugyklos `README.md` skyriaus „Instrukcija Claude“ komandos: `git`, `git lfs`, `winget install --id Git.Git` (tik žmogui sutikus), `Test-Path`, `robocopy`. Tai režimo D išimtis iš `SKILL.md` 2 taisyklės; kituose žingsniuose ir režimuose ji negalioja.
 - Kiekvieno žingsnio pabaigoje trumpai pasakyk, kas padaryta.
+
+## 0. Atsisiuntimas (tik kai žmogus davė saugyklos nuorodą)
+1. Jei skilas jau yra `%USERPROFILE%\.claude\skills\notaro-asistentas` ir žmogus nuorodos nedavė – eik į 1 žingsnį.
+2. Kitaip įvykdyk saugyklos `README.md` skyrių „Instrukcija Claude“ (1–5 punktai): Git, atsisiuntimas, pašto archyvo dydis, ar skilas jau yra, kopijavimas.
+3. Toliau `<SKILAS>` = `%USERPROFILE%\.claude\skills\notaro-asistentas`, **ne** atsisiųstos saugyklos aplankas. Saugyklos `konfig.md` nepildyk.
 
 ## 1. Patikrinimas
 1. Perskaityk `<SKILAS>\konfig.md`.
