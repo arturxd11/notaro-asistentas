@@ -34,6 +34,8 @@ Užduočių lentelės (`uzdLentele`, visur): rikiavimas paspaudus antraštes Nr.
 
 Būsenos: raktai – `BUSENOS`, rodomas sąrašas – `VISOS_BUSENOS`; „Nepradėta rengti…“ skaičiuoja `rodomaBusena(u)`. `irasytiUzduoti` pati įrašo `busenaKada` ir išvalo `siuloma`, kai būsena pasikeičia. Blokas „Reikia jūsų atsakymo“ (`vReikiaAtsakymo`, sąrašo viršuje ir kortelėje): po vizito dienos klausia „Patvirtinta / Neatvyko“, rodo Claude pasiūlymus (`siuloma`).
 
+Ataskaita (`#ataskaita`, tik vadovams): laikotarpis `S.f.aNuo`–`S.f.aIki` (Šiandien / Ši savaitė / Šis mėnuo / ‹ › / nuo–iki; numatyta – šis mėnuo). Naujos užduotys pagal paslaugą (6 savaitės arba 6 mėnesiai), būsenos pagal darbuotoją (dabar ir per laikotarpį), kiekvienos patvirtintos užduoties atlikimo laikas (nuo gavimo ir nuo paskyrimo), suvestinės pagal atsakingą ir paslaugą. Būsenų ir atsakingų keitimų datos skaičiuojamos funkcija `eiga(u)` iš `istorija` tekstų „būsena: X → Y“ ir „atsakingas: X → Y“ – todėl **šių formuluočių istorijoje nekeisk**; kitaip parašytas keitimas į ataskaitą „Per laikotarpį“ nepateks.
+
 Paieška: mygtukas „Klausti DI“ – `sample` (modelTier quick) su puslapio įrankiais `ieskoti_uzduociu`, `uzduoties_informacija`, `ieskoti_laisku`, `biblioteka`; atsako tik pagal programos duomenis, be teisinių patarimų; ribos – žiūrovo Claude paskyros. Mygtukas paslepiamas, jei `sample` = null.
 
 Vizitai: užduoties kortelėje blokas „Vizitas“ (kai Nustatymai › Kalendorius įjungtas) – laisvi laikai pagal darbo valandas, nedarbo dienas, `kalendorius/nuotrauka` ir kitų užduočių vizitus; pasirinkus rašomas `vizitai/{id}` prašymas.

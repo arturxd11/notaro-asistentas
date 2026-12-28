@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notaro asistentas</title>
-<meta name="claude:search" content="Notaro biuro užduočių programa: užduočių registras, klientų laiškai, klientų sąrašas, paieška, mėnesio ataskaita, veiksmų žurnalas, techniniai logai ir nustatymai. Darbuotojai mato savo užduotis, keičia būsenas, perduoda darbą kitiems ir patys pasižymi nedarbo dienas. Žalia viršutinė juosta, balti lapai su lentelėmis.">
+<meta name="claude:search" content="Notaro biuro užduočių programa: užduočių registras, klientų laiškai, klientų sąrašas, paieška, ataskaita (naujos užduotys savaitėmis ir mėnesiais, būsenos pagal darbuotoją, atlikimo laikas), veiksmų žurnalas, techniniai logai ir nustatymai. Darbuotojai mato savo užduotis, keičia būsenas, perduoda darbą kitiems ir patys pasižymi nedarbo dienas. Žalia viršutinė juosta, balti lapai su lentelėmis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -473,6 +473,7 @@ function vUzduotis(){
    <dt>Tema</dt><dd>${esc(u.laiskoTema||"")}</dd>
    <dt>Klausimas</dt><dd style="white-space:pre-wrap">${esc(u.klausimas||"")}</dd>
    <dt>Paskutinis veiksmas</dt><dd>${esc(vDataLaikas(u.paskutinisVeiksmas))}${be!==null&&atvira(u)?` <span class="small ${be>=3?"late":""}">(${be} d. d. be veiksmo)</span>`:""}</dd>
+   ${u.busena==="atlikta"&&u.uzbaigta?`<dt>Atlikimo laikas</dt><dd>${esc(trukmeNuoGavimo(u))} nuo gavimo · ${esc(trukmeNuoPaskyrimo(u))} nuo paskyrimo</dd>`:""}
    ${u.ankstesne?`<dt>Ankstesnė byla</dt><dd><a href="#${esc(u.ankstesne.toLowerCase())}">${esc(u.ankstesne)}</a></dd>`:""}
    ${rk?`<dt>Klientas</dt><dd><a href="#klientas" data-kl="${esc(rk)}">Visos kliento užduotys (${kitos.length+1})</a></dd>`:""}
   </dl></div>
@@ -662,21 +663,106 @@ Klausimas: ${q}`;
   if(S.di?.ac===ac){S.di.busy=false;if(S.route==="paieska"){render.same="";render()}}}
 
 // ---------- Ataskaita ----------
+// Užduoties eiga atkuriama iš istorijos tekstų „būsena: X → Y“ ir „atsakingas: X → Y“ (juos rašo ir programa, ir Claude). Suprantami ir raktai bei iki 2026-12-28 galioję pavadinimai.
+const BUS_PAVAD=new Map([["Vykdoma","vykdoma"],["Laukiama kliento","laukiama_kliento"],["Vizitas suplanuotas","vizitas_suplanuotas"],["Atlikta","atlikta"],["Atšaukta","atsaukta"],
+  ...Object.keys(VISOS_BUSENOS).map(k=>[k,k]),...Object.entries(VISOS_BUSENOS).map(([k,t])=>[t,k])].map(([t,k])=>[t.toLowerCase(),k.startsWith("nepradeta_")?"nauja":k]));
+const BUS_ALT=[...BUS_PAVAD.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|");
+const BUS_RE=new RegExp(`būsena: [„"]?(${BUS_ALT})[“"]? → [„"]?(${BUS_ALT})(?![\\p{L}_])`,"iu"),ATS_RE=/atsakingas: (?:([^→;·]*?) → )?([^→;·(]+?)\s*(?=[(;·]|$)/iu;
+const eigos=new WeakMap();
+// Grąžina: bus – [{kada,i}] būsenos keitimai iš eilės; ats – [{kada,i}] atsakingo keitimai; paskirta – nuo kada dirba dabartinis atsakingas; spraga – ar kurio nors keitimo data nežinoma.
+function eiga(u){let e=eigos.get(u);if(e)return e;
+  const ist=(u.istorija||[]).filter(h=>h&&!isNaN(Date.parse(h.kada))).sort((a,b)=>Date.parse(a.kada)-Date.parse(b.kada)),bus=[],ats=[],vrd=v=>{v=(v||"").trim();return v==="—"?"":v};
+  let cur="nauja",spraga=false,pirmas=null;
+  for(const h of ist){const t=String(h.tekstas||"").replace(/^(Išsiųstas atsakymas klientui|Naujas kliento laiškas): „.*?“(?=;|$)/,"$1").split(/(?:^| · )Pastaba: /)[0],b=BUS_RE.exec(t),a=ATS_RE.exec(t);let i=null;
+    if(b){if(BUS_PAVAD.get(b[1].toLowerCase())!==cur)spraga=true;i=BUS_PAVAD.get(b[2].toLowerCase())}
+    // Iki 2026-12-28 šie veiksmai būseną keitė, bet į istoriją jos neįrašydavo.
+    else if(/^Vizitas (suplanuotas|perkeltas į) \d{4}/.test(t)&&!UZBAIGTOS.includes(cur))i="vizitas_suplanuotas";
+    else if(cur==="vizitas_suplanuotas"&&/^Vizitas \d{4}-.* atšauktas/.test(t))i="vykdoma";
+    else if(cur==="nauja"&&t.includes("(pasiėmė pats)"))i="vykdoma";
+    if(i&&i!==cur){bus.push({kada:h.kada,i});cur=i}
+    if(a){if(pirmas===null)pirmas=vrd(a[1]);const v=vrd(a[2]);if(ats.at(-1)?.i!==v)ats.push({kada:h.kada,i:v})}}
+  if(cur!==u.busena){const kada=UZBAIGTOS.includes(u.busena)&&u.uzbaigta||u.busenaKada;if(kada)bus.push({kada,i:u.busena});else spraga=true}
+  if(pirmas===null)pirmas=u.atsakingas||"";
+  const pask=ats.at(-1);
+  e={bus,ats,pirmas,spraga,paskirta:!u.atsakingas?null:!pask?u.sukurta||null:pask.i===u.atsakingas?pask.kada:null};eigos.set(u,e);return e}
+function atsakingasTada(u,kada){const e=eiga(u),t=Date.parse(kada);let v=e.pirmas;for(const a of e.ats)if(Date.parse(a.kada)<=t)v=a.i;return v}
+// Diena, kurią nepradėta užduotis tampa „ilgiau kaip n d.d.“ (kaip nepradetaDienu: gavimo diena neskaičiuojama).
+function slenkscioDiena(gauta,n){let d=gauta;for(let k=0,g=0;k<=n&&g<90;g++){d=pridetiDiena(d,1);if(darboDiena(d))k++}return d}
+// Trukmė darbo dienomis, o tą pačią dieną – valandomis ir minutėmis. a, b – ["YYYY-MM-DD","HH:MM"].
+const laikoPora=iso=>{if(!iso)return null;const d=new Date(iso);return isNaN(d)?null:[vData(d),d.toLocaleTimeString("en-GB",{timeZone:"Europe/Vilnius",hour:"2-digit",minute:"2-digit"})]};
+function trukmesTekstas(a,b){if(!a?.[0]||!b?.[0]||a[0]>b[0])return"—";
+  if(a[0]===b[0]){const x=hm2m(a[1]),y=hm2m(b[1]);if(x===null||y===null||y<x)return"tą pačią dieną";const m=y-x,v=Math.floor(m/60);return v?`${v} val.${m%60?` ${m%60} min.`:""}`:`${m} min.`}
+  const n=darboDienuTarp(a[0],b[0]);return n?`${n} d. d.`:"mažiau nei 1 d. d."}
+const trukmeNuoGavimo=u=>trukmesTekstas([u.gavimoData,u.gavimoLaikas],laikoPora(u.uzbaigta)),trukmeNuoPaskyrimo=u=>trukmesTekstas(laikoPora(eiga(u).paskirta),laikoPora(u.uzbaigta));
+// Laikotarpiai: [pirma diena, paskutinė diena]; k – kiek mėnesių ar savaičių pirmyn (+) arba atgal (−).
+function menesioRibos(s,k=0){const d=new Date(s.slice(0,8)+"01T12:00:00Z");d.setUTCMonth(d.getUTCMonth()+k);const a=d.toISOString().slice(0,10);d.setUTCMonth(d.getUTCMonth()+1);d.setUTCDate(0);return[a,d.toISOString().slice(0,10)]}
+function savaitesRibos(s,k=0){const a=pridetiDiena(s,k*7-(new Date(s+"T12:00:00Z").getUTCDay()+6)%7);return[a,pridetiDiena(a,6)]}
+function perstumtiLaikotarpi(k){const n=S.f.aNuo,i=S.f.aIki;if(!n||!i||n>i)return;const m=menesioRibos(n);
+  if(m[0]===n&&m[1]===i){[S.f.aNuo,S.f.aIki]=menesioRibos(n,k);return}
+  const d=(Math.round((Date.parse(i)-Date.parse(n))/864e5)+1)*k;S.f.aNuo=pridetiDiena(n,d);S.f.aIki=pridetiDiena(i,d)}
+const NEPASK="—",atSk=n=>n?String(n):'<span class="small">0</span>';
+// Naujos užduotys pagal paslaugą: paskutinės 6 savaitės arba 6 mėnesiai, naujausi kairėje.
+function vNaujosPagalPaslauga(all){const s=vData(),men=(S.tab.atN??"sav")==="men";
+  const L=Array.from({length:6},(_,i)=>men?menesioRibos(s,-i):savaitesRibos(s,-i));
+  const pav=([a,b],i)=>men?`${i?"":"Šis mėnuo "}<span class="small">${esc(new Date(a+"T12:00:00Z").toLocaleDateString("lt-LT",{year:"numeric",month:"long",timeZone:"UTC"}))}</span>`:`${i?"":"Ši savaitė "}<span class="small">${a.slice(5)} – ${b.slice(5)}</span>`;
+  const m=new Map(),viso=L.map(()=>0);
+  for(const u of all){const g=u.gavimoData||"",i=L.findIndex(([a,b])=>g>=a&&g<=b);if(i<0)continue;const p=u.paslauga||KITA;if(!m.has(p))m.set(p,L.map(()=>0));m.get(p)[i]++;viso[i]++}
+  const sum=x=>x.reduce((a,b)=>a+b,0),eil=[...m].sort((a,b)=>sum(b[1])-sum(a[1])||a[0].localeCompare(b[0],"lt"));
+  return`<h2>Naujos užduotys pagal paslaugą</h2>${tabs("atN",[["sav","Savaitėmis"],["men","Mėnesiais"]],"sav")}
+  ${eil.length?`<div class="scroll"><table class="stack"><thead><tr><th>Paslauga</th>${L.map((x,i)=>`<th>${pav(x,i)}</th>`).join("")}</tr></thead><tbody>${eil.map(([p,x])=>`<tr><td>${esc(p)}</td>${x.map(n=>`<td>${atSk(n)}</td>`).join("")}</tr>`).join("")}<tr><td><b>Iš viso</b></td>${viso.map(n=>`<td><b>${n}</b></td>`).join("")}</tr></tbody></table></div><p class="small">Skaičiuojama pagal gavimo datą. Paslaugos, kurių per šiuos ${men?"mėnesius":"savaites"} negauta, nerodomos.</p>`:'<p class="empty">Naujų užduočių šiuo laiku nebuvo.</p>'}`}
+// Būsenos pagal darbuotoją: kiek yra dabar ir kiek užduočių į kiekvieną būseną perėjo per laikotarpį.
+function vBusenosPagalDarbuotoja(all,per,perT){const siand=vData(),kas=S.f.aKas||"",dabar=new Map(),laik=new Map();
+  const deti=(m,v,b,nr)=>{v=v||NEPASK;if(!m.has(v))m.set(v,{});const x=m.get(v);(x[b]??=new Set()).add(nr)};
+  const spragos=[];
+  for(const u of all){const e=eiga(u),g=/^\d{4}-\d{2}-\d{2}$/.test(u.gavimoData||"")?u.gavimoData:"";
+    deti(dabar,u.atsakingas,rodomaBusena(u),u.numeris);
+    if(per(g))deti(laik,u.atsakingas,"nauja",u.numeris);
+    for(const x of e.bus)if(x.i!=="nauja"&&per(vData(new Date(x.kada))))deti(laik,atsakingasTada(u,x.kada),x.i,u.numeris);
+    if(e.spraga)spragos.push(u);
+    const isejo=e.bus.find(x=>x.i!=="nauja")?.kada||null;
+    if(g&&(isejo||u.busena==="nauja"))for(const n of[1,3,5]){const d=slenkscioDiena(g,n),riba=isejo?vData(new Date(isejo)):siand;
+      if(d>riba||d>siand)break;if(per(d))deti(laik,atsakingasTada(u,isejo&&riba===d?isejo:d+"T21:59:00Z"),"nepradeta_"+n,u.numeris)}}
+  const kiti=[...new Set([...dabar.keys(),...laik.keys()])].filter(v=>v!==NEPASK&&!atsakingi().includes(v)).sort(),visi=[...atsakingi(),...kiti,NEPASK];
+  const lent=(m,apacia)=>{const zm=kas?[kas]:visi.filter(v=>v===NEPASK||atsakingi().includes(v)||m.has(v)),nr=(v,b)=>m.get(v)?.[b]||new Set(),viso=b=>new Set(zm.flatMap(v=>[...nr(v,b)])).size,B=Object.keys(VISOS_BUSENOS);
+    return`<div class="scroll"><table class="stack"><thead><tr><th>Būsena</th>${zm.map(v=>`<th>${v===NEPASK?"Nepaskirta":esc(v)}</th>`).join("")}${zm.length>1?"<th>Iš viso</th>":""}</tr></thead><tbody>${B.map(b=>`<tr><td>${pill(b)}</td>${zm.map(v=>`<td>${atSk(nr(v,b).size)}</td>`).join("")}${zm.length>1?`<td><b>${viso(b)}</b></td>`:""}</tr>`).join("")}${apacia?`<tr><td><b>Iš viso</b></td>${zm.map(v=>`<td><b>${B.reduce((s,b)=>s+nr(v,b).size,0)}</b></td>`).join("")}${zm.length>1?`<td><b>${B.reduce((s,b)=>s+viso(b),0)}</b></td>`:""}</tr>`:""}</tbody></table></div>`};
+  return`<h2>Būsenos pagal darbuotoją</h2>
+  <div class="row" style="margin-bottom:12px"><label>Darbuotojas<select data-f="aKas" id="f-aKas">${opts(visi.map(v=>[v,v===NEPASK?"Nepaskirta":v]),kas,"Visi")}</select></label></div>
+  <h3>Dabar</h3>${lent(dabar,true)}<p class="small">Visos programoje esančios užduotys pagal dabartinę būseną. „Patvirtinta“ ir atsisakytos – nuo programos naudojimo pradžios.</p>
+  <h3 style="margin-top:18px">Per laikotarpį: ${esc(perT)}</h3>${lent(laik,false)}
+  <p class="small">„Nauja“ – per laikotarpį gautos užduotys (rodomos prie dabartinio atsakingo). „Nepradėta rengti…“ – užduotys, kurios tomis dienomis viršijo 1, 3 ar 5 darbo dienas ir dar nebuvo pradėtos. Kitos būsenos – kiek užduočių į jas perėjo; skaičiuojama tam, kas tuo metu buvo atsakingas. Ta pati užduotis gali būti keliose eilutėse.</p>
+  ${spragos.length?`<p class="note">Kai kurių senesnių būsenos keitimų data neįrašyta, todėl lentelėje „Per laikotarpį“ jų trūksta (užduočių: ${spragos.length}): ${spragos.slice(0,10).map(u=>`<a href="#${esc(u.numeris.toLowerCase())}">${esc(u.numeris)}</a>`).join(", ")}${spragos.length>10?` ir dar ${spragos.length-10}`:""}.</p>`:""}`}
+// Kiekvienos patvirtintos užduoties atlikimo laikas.
+function vAtlikimoLaikas(all,per,perT){const kas=S.f.aKas||"";
+  const arr=all.filter(u=>u.busena==="atlikta"&&u.uzbaigta&&per(vData(new Date(u.uzbaigta)))&&(!kas||(u.atsakingas||NEPASK)===kas)).sort((a,b)=>b.uzbaigta.localeCompare(a.uzbaigta));
+  return`<h2>Užduočių atlikimo laikas</h2><p class="small">Patvirtintos užduotys, ${esc(perT)}${kas?` · ${kas===NEPASK?"nepaskirtos":esc(kas)}`:""}: ${arr.length}</p>
+  ${arr.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nr.</th><th>Klientas</th><th>Paslauga</th><th>Atsakingas</th><th>Gauta</th><th>Paskirta</th><th>Patvirtinta</th><th>Nuo gavimo</th><th>Nuo paskyrimo</th></tr></thead><tbody>${psl("atl",arr).map(u=>`<tr class="click" data-go="${esc(u.numeris)}"><td><a href="#${esc(u.numeris.toLowerCase())}">${esc(u.numeris)}</a></td><td>${esc(vardasBeKontakto(u.siuntejas)||u.siuntejas||"")}</td><td>${esc(u.paslauga||"")}</td><td>${esc(u.atsakingas||NEPASK)}</td><td>${esc(u.gavimoData||"")} ${esc(u.gavimoLaikas||"")}</td><td>${esc(vDataLaikas(eiga(u).paskirta)||NEPASK)}</td><td>${esc(vDataLaikas(u.uzbaigta))}</td><td><b>${esc(trukmeNuoGavimo(u))}</b></td><td><b>${esc(trukmeNuoPaskyrimo(u))}</b></td></tr>`).join("")}</tbody></table></div>${puslapiai("atl",arr.length)}<p class="small">„Nuo paskyrimo“ – nuo tada, kai užduotį gavo dabartinis atsakingas. „d. d.“ – darbo dienos (be savaitgalių ir švenčių); jei patvirtinta tą pačią dieną – valandos ir minutės.</p>`:'<p class="empty">Per šį laikotarpį patvirtintų užduočių nėra.</p>'}`}
 function vAtaskaita(){
-  const men=S.f.men||vData().slice(0,7),siand=vData();
-  const all=visos();
-  const grup=(key)=>{const m=new Map();const g=k=>{k=k||"—";if(!m.has(k))m.set(k,{k,gauta:0,atlikta:0,atsaukta:0,dien:[],atv:0,prad:0});return m.get(k)};
-    for(const u of all){const r=g(u[key]);if((u.gavimoData||"").startsWith(men))r.gauta++;
-      if(u.uzbaigta&&vData(new Date(u.uzbaigta)).startsWith(men)){if(u.busena==="atlikta"){r.atlikta++;r.dien.push(darboDienuTarp(u.gavimoData,vData(new Date(u.uzbaigta))))}else if(ATSISAKYTOS.includes(u.busena))r.atsaukta++}
+  const siand=vData(),all=visos(),f=S.f;
+  if(f.aNuo===undefined&&f.aIki===undefined)[f.aNuo,f.aIki]=menesioRibos(siand);
+  let nuo=f.aNuo||"",iki=f.aIki||"";const sukeista=!!nuo&&!!iki&&nuo>iki;if(sukeista)[nuo,iki]=[iki,nuo];
+  const per=d=>!!d&&(!nuo||d>=nuo)&&(!iki||d<=iki),perT=nuo&&iki?(nuo===iki?nuo:`${nuo} – ${iki}`):nuo?`nuo ${nuo}`:iki?`iki ${iki}`:"visas laikas",baigta=u=>u.uzbaigta?vData(new Date(u.uzbaigta)):"";
+  const grup=(key)=>{const m=new Map();const g=k=>{k=k||NEPASK;if(!m.has(k))m.set(k,{k,gauta:0,atlikta:0,atsaukta:0,dien:[],dienP:[],atv:0,prad:0});return m.get(k)};
+    for(const u of all){const r=g(u[key]);if(per(u.gavimoData))r.gauta++;
+      if(per(baigta(u))){if(u.busena==="atlikta"){r.atlikta++;r.dien.push(darboDienuTarp(u.gavimoData,baigta(u)));const p=eiga(u).paskirta;if(p)r.dienP.push(Math.max(0,darboDienuTarp(vData(new Date(p)),baigta(u))))}else if(ATSISAKYTOS.includes(u.busena))r.atsaukta++}
       if(atvira(u)){r.atv++;if(u.terminas&&u.terminas<siand)r.prad++}}
     return[...m.values()].filter(r=>r.gauta||r.atlikta||r.atsaukta||r.atv).sort((a,b)=>b.gauta-a.gauta)};
-  const lent=(rows,pav)=>{const max=Math.max(1,...rows.map(r=>r.gauta));return`<div class="scroll"><table class="stack bars"><thead><tr><th>${pav}</th><th>Gauta</th><th>Patvirtinta</th><th>Atsisakyta</th><th>Vid. d. d.</th><th>Atviros dabar</th><th>Pradelstos</th><th>Gauta (grafikas)</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.k)}</td><td>${r.gauta}</td><td>${r.atlikta}</td><td>${r.atsaukta}</td><td>${r.dien.length?(r.dien.reduce((a,b)=>a+b,0)/r.dien.length).toFixed(1):"—"}</td><td>${r.atv}</td><td class="${r.prad?"late":""}">${r.prad}</td><td><div class="bar" style="width:${(r.gauta/max*100).toFixed(0)}%"></div></td></tr>`).join("")||'<tr><td colspan="8" class="small">Duomenų nėra.</td></tr>'}</tbody></table></div>`};
-  const tot=all.filter(u=>(u.gavimoData||"").startsWith(men)).length,done=all.filter(u=>u.busena==="atlikta"&&u.uzbaigta&&vData(new Date(u.uzbaigta)).startsWith(men)).length,prad=all.filter(pradelsta).length;
-  const ryt=S.busena.rytine;
-  return`<h1>Ataskaita</h1>${ryt?.ataskaita?`<details class="card" style="margin-bottom:16px"><summary>Rytinė Claude ataskaita (${esc(vDataLaikas(ryt.paskutinis))})</summary><div style="white-space:pre-wrap">${esc(ryt.ataskaita)}</div></details>`:""}<div class="row"><label>Mėnuo<input type="month" id="f-men" data-f="men" value="${esc(men)}"></label></div>
-  <div class="grid" style="margin:16px 0"><div class="card"><div class="small">Gauta per mėnesį</div><div class="big">${tot}</div></div><div class="card"><div class="small">Patvirtinta per mėnesį</div><div class="big">${done}</div></div><div class="card"><div class="small">Pradelstos dabar</div><div class="big ${prad?"late":""}">${prad}</div></div></div>
-  <h2>Pagal atsakingą</h2>${lent(grup("atsakingas"),"Atsakingas")}<h2>Pagal paslaugą</h2>${lent(grup("paslauga"),"Paslauga")}
-  <p class="small">„Vid. d. d.“ — vidutiniškai darbo dienų nuo gavimo iki patvirtinimo (be savaitgalių ir švenčių). „Atsisakyta“ — atsisakė klientas arba notaro biuras.</p>`}
+  const vid=x=>x.length?(x.reduce((a,b)=>a+b,0)/x.length).toFixed(1):NEPASK;
+  const lent=(rows,pav,zm)=>{const max=Math.max(1,...rows.map(r=>r.gauta));return`<div class="scroll"><table class="stack bars"><thead><tr><th>${pav}</th><th>Gauta</th><th>Patvirtinta</th><th>Atsisakyta</th><th>Vid. nuo gavimo</th>${zm?"<th>Vid. nuo paskyrimo</th>":""}<th>Atviros dabar</th><th>Pradelstos</th><th>Gauta (grafikas)</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${zm&&r.k===NEPASK?"Nepaskirta":esc(r.k)}</td><td>${r.gauta}</td><td>${r.atlikta}</td><td>${r.atsaukta}</td><td>${vid(r.dien)}</td>${zm?`<td>${vid(r.dienP)}</td>`:""}<td>${r.atv}</td><td class="${r.prad?"late":""}">${r.prad}</td><td><div class="bar" style="width:${(r.gauta/max*100).toFixed(0)}%"></div></td></tr>`).join("")||`<tr><td colspan="${zm?9:8}" class="small">Duomenų nėra.</td></tr>`}</tbody></table></div>`};
+  const tot=all.filter(u=>per(u.gavimoData)).length,done=all.filter(u=>u.busena==="atlikta"&&per(baigta(u))).length,prad=all.filter(pradelsta).length;
+  const ryt=S.busena.rytine,g=nuo&&iki&&!sukeista?"":"disabled";
+  return`<h1>Ataskaita</h1>${ryt?.ataskaita?`<details class="card" style="margin-bottom:16px"><summary>Rytinė Claude ataskaita (${esc(vDataLaikas(ryt.paskutinis))})</summary><div style="white-space:pre-wrap">${esc(ryt.ataskaita)}</div></details>`:""}
+  <div class="row" role="group" aria-label="Ataskaitos laikotarpis">
+   <button type="button" class="sec" data-a="dLaik" data-p="a" data-v="siandien">Šiandien</button><button type="button" class="sec" data-a="dLaik" data-p="a" data-v="savaite">Ši savaitė</button><button type="button" class="sec" data-a="dLaik" data-p="a" data-v="menuo">Šis mėnuo</button>
+   <button type="button" class="sec" data-a="atPost" data-v="-1" aria-label="Ankstesnis laikotarpis" title="Ankstesnis laikotarpis" ${g}>‹</button><button type="button" class="sec" data-a="atPost" data-v="1" aria-label="Kitas laikotarpis" title="Kitas laikotarpis" ${g}>›</button>
+   <label>Nuo<input type="date" data-f="aNuo" id="f-aNuo" value="${esc(f.aNuo||"")}"></label>
+   <label>Iki<input type="date" data-f="aIki" id="f-aIki" value="${esc(f.aIki||"")}"></label></div>
+  <p class="small">Laikotarpis: <b>${esc(perT)}</b>${sukeista?" (data „Nuo“ vėlesnė už „Iki“ – sukeista vietomis)":""}</p>
+  <div class="grid" style="margin:16px 0"><div class="card"><div class="small">Gauta per laikotarpį</div><div class="big">${tot}</div></div><div class="card"><div class="small">Patvirtinta per laikotarpį</div><div class="big">${done}</div></div><div class="card"><div class="small">Pradelstos dabar</div><div class="big ${prad?"late":""}">${prad}</div></div></div>
+  ${vNaujosPagalPaslauga(all)}
+  ${vBusenosPagalDarbuotoja(all,per,perT)}
+  ${vAtlikimoLaikas(all,per,perT)}
+  <h2>Pagal atsakingą: ${esc(perT)}</h2>${lent(grup("atsakingas"),"Atsakingas",true)}<h2>Pagal paslaugą: ${esc(perT)}</h2>${lent(grup("paslauga"),"Paslauga")}
+  <p class="small">„Vid. nuo gavimo“ ir „Vid. nuo paskyrimo“ – kiek vidutiniškai darbo dienų praėjo iki patvirtinimo (be savaitgalių ir švenčių). „Atsisakyta“ – atsisakė klientas arba notaro biuras.</p>`}
 
 // ---------- Veiksmų žurnalas ----------
 function vZurnalas(){
@@ -999,6 +1085,7 @@ document.addEventListener("click",async e=>{
   if(e.target.closest(".iecell"))return;
   const t=e.target.closest("[data-tab],[data-pg],[data-go],[data-kl],[data-a],[data-od]");if(!t)return;
   if(t.dataset.a==="dLaik"){const v=t.dataset.v,s=vData(),N=(t.dataset.p||"d")+"Nuo",I=(t.dataset.p||"d")+"Iki";if(!v){S.f[N]="";S.f[I]=""}else if(v==="siandien"){S.f[N]=s;S.f[I]=s}else if(v==="savaite"){const w=(new Date(s+"T12:00:00Z").getUTCDay()+6)%7;S.f[N]=pridetiDienu(s,-w);S.f[I]=pridetiDienu(S.f[N],6)}else{S.f[N]=s.slice(0,8)+"01";const x=new Date(s.slice(0,8)+"01T12:00:00Z");x.setUTCMonth(x.getUTCMonth()+1);x.setUTCDate(0);S.f[I]=x.toISOString().slice(0,10)}S.page={};render.same="";render();return}
+  if(t.dataset.a==="atPost"){perstumtiLaikotarpi(+t.dataset.v);S.page={};render.same="";render();return}
   if(t.dataset.a==="laiskas"){e.preventDefault();rodytiLaiska(t.dataset.id);return}
   if(t.dataset.a==="nsVisi"){e.preventDefault();const o=t.dataset.v==="1",a={};document.querySelectorAll("details.nsk").forEach(d=>{a[d.dataset.ns]=o;d.open=o});S.f.nsAtv=a;return}
   if(t.dataset.a==="atidarytiArchyva"){e.preventDefault();S.tab.uz="archyvas";S.page={};location.hash="uzduotys";render.same="";render();return}
@@ -1093,7 +1180,10 @@ document.addEventListener("click",async e=>{
 document.addEventListener("input",e=>{const f=e.target.dataset?.f;if(!f)return;
   S.f[f]=e.target.type==="checkbox"?e.target.checked:e.target.value;S.page={};
   if(e.target.tagName==="INPUT"&&e.target.type!=="checkbox"&&e.target.type!=="month"&&e.target.type!=="date"){clearTimeout(S.ft);S.ft=setTimeout(()=>{const id=e.target.id,pos=e.target.selectionStart;S.dirty=false;render.same="";const m=$("main");m.innerHTML="";render();const el=id&&$(id);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch{}}},250)}
+  else if(!e.target.dataset.klav){render.same="";render();$("main").querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true})} // filtras pritaikomas iš karto
   else render()});
+// Datą renkant klaviatūra puslapis neperpiešiamas, kol neišeinama iš lauko arba nepaspaudžiama Enter (kitaip dingtų žymeklis).
+document.addEventListener("keydown",e=>{const el=e.target;if(el.type!=="date"||!el.dataset.f)return;if(e.key==="Enter")el.blur();else el.dataset.klav="1"});
 document.addEventListener("change",e=>{
   if(e.target.classList.contains("ie")){keistiLenteleje(e.target);return}
   if(e.target.classList.contains("prnchk")){S.f.prnPaz={...(S.f.prnPaz||{}),[e.target.dataset.id]:e.target.checked};render.same="";render();return}
@@ -1138,6 +1228,7 @@ document.addEventListener("submit",async e=>{
     const dub=visos().some(u=>atvira(u)&&norm(vardasBeKontakto(u.siuntejas))===norm(vardas)&&klientoRaktas(u.kontaktas)!==klientoRaktas(kont));
     const u={numeris:nr,busena:ats&&ats===manoVardas()?"vykdoma":"nauja",atsakingas:ats||"",siuntejas,kontaktas:kont,laiskoTema:fd.tema.trim(),klausimas:fd.klausimas.trim(),paslauga:fd.paslauga||KITA,saltinis:fd.saltinis,
       gavimoData:vData(d),gavimoLaikas:vLaikas(d),terminas:fd.terminas||"",terminoLaikas:tl,vizitoData:"",vizitoLaikas:"",sukurta:d.toISOString(),paskutinisVeiksmas:d.toISOString(),uzbaigta:"",pokalbioId:"",ankstesne:"",galimasDublikatas:dub,istorija:[]};
+    if(u.busena==="vykdoma")ist+="; "+busTekstas("nauja","vykdoma"); // kad ataskaita matytų, kada pradėta
     await irasytiUzduoti(u,ist);atsakingoPranesimai(u,"",u.atsakingas);S.f.nauja={};toast("Sukurta "+nr);location.hash=nr.toLowerCase()}
   else if(f.classList.contains("bf")){if(!S.canEdit){toast("Neturite teisės");return}const k=f.dataset.k,v=bibForma(k);
     await bibSaugoti(k,v,"Pakeista bibliotekos tema "+k);S.f.bOpen=k;toast(S.bib.get(k)?.patvirtino?"Išsaugota (tema lieka patvirtinta)":"Išsaugota")}
