@@ -37,7 +37,35 @@ Dokumento id = numeris, pvz. `U-2026-0007` (metai + 4 skaitmenys, iš eilės per
 | `raktazodziai` | paieškos žodžiai (masyvas) |
 | `istorija` | masyvas `{kada, kas, tekstas, atsakymas?}` – **visada pridėk gale, nieko netrink**, daugiausia 300 įrašų |
 
-Numatytosios paslaugos: Paveldėjimas, Testamentas, Pirkimas–pardavimas, Dovanojimas, Įgaliojimas, Vedybų sutartis, Hipoteka / įkeitimas, Paskola, Nuoma, Kita.
+Numatytosios paslaugos (biuro sąrašas nuo 2026-12-28; pavadinimus rašyk **tiksliai** taip):
+
+| Paslauga | Kada rinktis |
+|---|---|
+| NT pardavimas | nekilnojamojo turto (buto, namo, sklypo, garažo, patalpų) pirkimas–pardavimas |
+| NT kitas sandoris | kitas sandoris dėl nekilnojamojo turto: nuoma, mainai, panauda, preliminarioji sutartis |
+| Turto padalijimas | bendro turto padalijimas (ne vedybų sutartis ir ne skyrybos) |
+| Hipoteka/įkeitimas | hipotekos ar įkeitimo sudarymas |
+| Hipotekos kiti prašymai | jau esamos hipotekos ar įkeitimo išregistravimas, pakeitimas, kiti prašymai |
+| NT Dovanojimas | nekilnojamojo turto dovanojimas |
+| Dovanojimas kitas | kito turto dovanojimas: pinigai, automobilis, akcijos |
+| Skyrybos | santuokos nutraukimas |
+| Vedybų sutartis | vedybų sutarties sudarymas |
+| Testamentas | testamento sudarymas, pakeitimas, panaikinimas |
+| Palikimo priėmimas/atsisakymas | kaip pradėti paveldėjimą, priimti palikimą ar jo atsisakyti |
+| Paveldėjimo/Nuosavybės liudijimas | paveldėjimo teisės ar nuosavybės teisės liudijimo išdavimas |
+| Paveldėjime kitas veiksmas | kitas veiksmas paveldėjimo byloje |
+| Įgaliojimas | įgaliojimo išdavimas ar panaikinimas |
+| Vekselis | vekselis |
+| Vykdomasis įrašas | vykdomojo įrašo atlikimas |
+| Nuorašas/parašas | dokumento kopijos (nuorašo) ar parašo tikrumo liudijimas |
+| Konsultacija (notaras) | klientas **tiesiogiai prašo** pokalbio ar konsultacijos su notaru, o konkretaus veiksmo nenurodo |
+| Konsultacija (padėjėjas) | klientas prašo konsultacijos, konkretaus veiksmo nenurodo ir notaro atskirai neprašo (**numatyta konsultacijoms**) |
+| Pakvitavimas/Liudijimas | pakvitavimas apie gautus pinigus, kitas faktų liudijimas |
+| Pakeitimai sutarčių | jau sudarytos sutarties pakeitimas, papildymas, nutraukimas |
+| Sutikimas | sutikimas (pvz. sutuoktinio, vaiko išvykimui) |
+| Kitas veiksmas | neaišku arba netinka joks kitas tipas |
+
+Rinkis pagal veiksmą, kurio klientas nori, o ne pagal klausimo formą: „kokių dokumentų reikia testamentui?“ – `Testamentas`, ne konsultacija. Jei prašoma kelių paslaugų – pagrindinė, kitas paminėk `klausimas`. **Nekonkrečios paslaugos** (pagal jas bylos nesujungiamos): `Kitas veiksmas`, `Konsultacija (notaras)`, `Konsultacija (padėjėjas)`.
 
 Atvira užduotis = `busena` ne `atlikta` ir ne `atsaukta`.
 

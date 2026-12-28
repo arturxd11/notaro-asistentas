@@ -123,7 +123,7 @@ const BUSENOS={nauja:"Nauja",vykdoma:"Vykdoma",laukiama_kliento:"Laukiama klient
 const UZBAIGTOS=["atlikta","atsaukta"];
 const SALTINIAI={el_laiskas:"El. laiškas",skambutis:"Skambutis",vizitas:"Vizitas",praleistas_skambutis:"Praleistas skambutis",svetaine:"Svetainė",pradinis:"Pradinis sąrašas"};
 const KATEG={darbuotojams:"Darbuotojams",papildyti:"Reikia papildyti",atsakyta:"Atsakyta",praleista:"Praleisti",neapdorota:"Neapdoroti"};
-const PASLAUGOS0=["Paveldėjimas","Testamentas","Pirkimas–pardavimas","Dovanojimas","Įgaliojimas","Vedybų sutartis","Hipoteka / įkeitimas","Paskola","Nuoma","Kita"];
+const PASLAUGOS0=["NT pardavimas","NT kitas sandoris","Turto padalijimas","Hipoteka/įkeitimas","Hipotekos kiti prašymai","NT Dovanojimas","Dovanojimas kitas","Skyrybos","Vedybų sutartis","Testamentas","Palikimo priėmimas/atsisakymas","Paveldėjimo/Nuosavybės liudijimas","Paveldėjime kitas veiksmas","Įgaliojimas","Vekselis","Vykdomasis įrašas","Nuorašas/parašas","Konsultacija (notaras)","Konsultacija (padėjėjas)","Pakvitavimas/Liudijimas","Pakeitimai sutarčių","Sutikimas","Kitas veiksmas"],KITA="Kitas veiksmas";
 const ROLES={notaras:"Notaras",administratorius:"Administratorius",darbuotojas:"Darbuotojas"};
 const LOG_TIPAI={claude_uzduotis:"Claude užduotys",klaida:"Klaidos",issiustas_laiskas:"Išsiųsti laiškai",prisijungimas:"Prisijungimai"};
 // Claude užduočių (Code skirtukas › Suplanuotos) aprašai: tekstas = užduoties nurodymas, kurį reikia įklijuoti kuriant užduotį.
@@ -218,9 +218,10 @@ function dublikatai(u){const v=norm(vardasBeKontakto(u.siuntejas)||u.siuntejas).
   return visos().filter(x=>x.numeris!==u.numeris&&atvira(x)&&norm(vardasBeKontakto(x.siuntejas)||x.siuntejas).trim()===v)}
 function dublikatoPriezastis(u){const d=dublikatai(u),vard=vardasBeKontakto(u.siuntejas)||u.siuntejas||"";
   if(!d.length)return`Kuriant užduotį buvo kita atvira užduotis tuo pačiu kliento vardu („${vard}“). Dabar tokios atviros užduoties nebėra – galbūt ji užbaigta.`;
-  return`Yra kita atvira užduotis tuo pačiu kliento vardu „${vard}“, bet kitu kontaktu:\n`+d.slice(0,5).map(x=>`• ${x.numeris} – ${x.kontaktas||"be kontakto"}, ${x.paslauga||"Kita"}, ${x.atsakingas||"nepaskirta"}`).join("\n")+(d.length>5?`\n… ir dar ${d.length-5}`:"")+(u.kontaktas?`\nŠios užduoties kontaktas: ${u.kontaktas}`:"")+"\nPatikrinkite, ar tai ne ta pati byla."}
+  return`Yra kita atvira užduotis tuo pačiu kliento vardu „${vard}“, bet kitu kontaktu:\n`+d.slice(0,5).map(x=>`• ${x.numeris} – ${x.kontaktas||"be kontakto"}, ${x.paslauga||KITA}, ${x.atsakingas||"nepaskirta"}`).join("\n")+(d.length>5?`\n… ir dar ${d.length-5}`:"")+(u.kontaktas?`\nŠios užduoties kontaktas: ${u.kontaktas}`:"")+"\nPatikrinkite, ar tai ne ta pati byla."}
 const pradelsta=u=>atvira(u)&&u.terminas&&u.terminas<vData();
 const paslaugos=()=>(S.nust.paslaugos&&S.nust.paslaugos.length?S.nust.paslaugos:PASLAUGOS0);
+const paslOpts=v=>{const p=paslaugos(),x=v||KITA;return opts(p.includes(x)?p:[...p,x],x)}; // sąraše nesanti paslauga rodoma, kad išsaugant nebūtų pakeista
 const atsakingi=()=>S.nust.atsakingi||[];
 const role=()=>{const r=S.roles[S.me.id]?.role;return r||(S.owner?"administratorius":"darbuotojas")};
 const vadovas=()=>["notaras","administratorius"].includes(role());
@@ -449,7 +450,7 @@ function vUzduotis(){
    <label>Būsena<select id="uf-busena" name="busena">${opts(Object.entries(BUSENOS),u.busena)}</select></label>
    <label>Atsakingas<select id="uf-atsakingas" name="atsakingas">${opts(atsakingi().includes(u.atsakingas)||!u.atsakingas?atsakinguOpts():[...atsakinguOpts(),u.atsakingas],u.atsakingas||"","— nepaskirta —")}</select></label>
    ${u.atsakingas&&!atsakingi().includes(u.atsakingas)?'<p class="small late">Šio vardo registre nebėra — perskirkite.</p>':""}
-   <label>Paslauga<select id="uf-paslauga" name="paslauga">${opts(paslaugos(),u.paslauga||"Kita")}</select></label>
+   <label>Paslauga<select id="uf-paslauga" name="paslauga">${paslOpts(u.paslauga)}</select></label>
    <div class="row"><label>Terminas<input id="uf-terminas" name="terminas" type="date" value="${esc(u.terminas||"")}"></label><label>Laikas<input id="uf-terminoLaikas" name="terminoLaikas" value="${esc(u.terminoLaikas||"")}" placeholder="15:30" size="6"></label></div>
    ${kalNust().ijungta?"":`<div class="row"><label>Vizito data<input id="uf-vizitoData" name="vizitoData" type="date" value="${esc(u.vizitoData||"")}"></label><label>Laikas<input id="uf-vizitoLaikas" name="vizitoLaikas" value="${esc(u.vizitoLaikas||"")}" placeholder="10:00" size="6"></label></div>`}
    <label>Kontaktas<input id="uf-kontaktas" name="kontaktas" value="${esc(u.kontaktas||"")}"></label>
@@ -466,7 +467,7 @@ function vNauja(){
   return`<p><a href="#uzduotys">‹ Užduotys</a></p><h1>Nauja užduotis</h1>
   <form id="nf" class="card" style="max-width:760px;display:grid;gap:12px">
    <div class="row"><label>Šaltinis<select id="nf-saltinis" name="saltinis">${opts(Object.entries(SALTINIAI).filter(x=>!["svetaine","pradinis"].includes(x[0])),d.saltinis||"skambutis")}</select></label>
-   <label>Paslauga<select id="nf-paslauga" name="paslauga">${opts(paslaugos(),d.paslauga||"Kita")}</select></label></div>
+   <label>Paslauga<select id="nf-paslauga" name="paslauga">${paslOpts(d.paslauga)}</select></label></div>
    <div class="row"><label style="flex:1">Kliento vardas<input id="nf-vardas" name="vardas" value="${esc(d.vardas||"")}" required></label>
    <label style="flex:1">Kontaktas (el. paštas ar telefonas)<input id="nf-kontaktas" name="kontaktas" value="${esc(d.kontaktas||"")}"></label></div>
    <label>Tema<input id="nf-tema" name="tema" value="${esc(d.tema||"")}"></label>
@@ -702,7 +703,7 @@ function vPradinis(){
   const lauk=["laukiama","vykdoma"].includes(b.busena),paz=nes.filter(pradPazymeta).length,ed=S.canEdit?"":"disabled";
   const eil=k=>{const yra=pradJauYra(k);return`<tr><td><input type="checkbox" class="prchk" data-id="${esc(k.id)}" aria-label="Pažymėti ${esc(k.klientas)}" ${pradPazymeta(k)?"checked":""}></td>
     <td><b>${esc(k.klientas||"—")}</b><br><span class="small">${esc(k.kontaktas||"")}</span>${yra?`<br><span class="small late">Jau yra atvira <a href="#${esc(yra.numeris.toLowerCase())}">${esc(yra.numeris)}</a></span>`:""}</td>
-    <td>${esc(k.paslauga||"Kita")} · ${esc(k.tema||"")}<br><span class="small">${esc(k.klausimas||"")}</span>${k.terminas?`<br><span class="small">Terminas ${esc(k.terminas)}</span>`:""}</td>
+    <td>${esc(k.paslauga||KITA)} · ${esc(k.tema||"")}<br><span class="small">${esc(k.klausimas||"")}</span>${k.terminas?`<br><span class="small">Terminas ${esc(k.terminas)}</span>`:""}</td>
     <td class="small">${esc(k.kodelAtvira||"")}</td>
     <td class="small">${esc(vDataLaikas(k.paskutinisLaiskas))}<br>rašė ${k.paskutinisRase==="biuras"?"biuras":"klientas"}</td>
     <td><select class="prats" data-id="${esc(k.id)}" aria-label="Atsakingas">${opts(atsakinguOpts(),pradAts(k),"— nepaskirta —")}</select></td></tr>`};
@@ -732,7 +733,7 @@ async function pradItraukti(){
   for(const k of sar){
     try{const ats=pradAts(k),nr=await naujasNumeris(),d=new Date();let g=k.paskutinisLaiskas?new Date(k.paskutinisLaiskas):d;if(isNaN(g))g=d;
       const kont=k.kontaktas||"",vardas=k.klientas||kont,siuntejas=kont&&norm(vardas)!==norm(kont)?`${vardas} (${kont})`:vardas;
-      const u={numeris:nr,busena:"nauja",atsakingas:ats||"",siuntejas,kontaktas:kont,laiskoTema:k.tema||"",klausimas:k.klausimas||"",paslauga:paslaugos().includes(k.paslauga)?k.paslauga:"Kita",saltinis:"pradinis",
+      const u={numeris:nr,busena:"nauja",atsakingas:ats||"",siuntejas,kontaktas:kont,laiskoTema:k.tema||"",klausimas:k.klausimas||"",paslauga:paslaugos().includes(k.paslauga)?k.paslauga:KITA,saltinis:"pradinis",
         gavimoData:vData(g),gavimoLaikas:vLaikas(g),terminas:/^\d{4}-\d{2}-\d{2}$/.test(k.terminas||"")?k.terminas:"",terminoLaikas:"",vizitoData:"",vizitoLaikas:"",sukurta:d.toISOString(),paskutinisVeiksmas:d.toISOString(),uzbaigta:"",
         pokalbioId:k.pokalbioId||"",laiskoId:k.laiskoId||"",ankstesne:"",galimasDublikatas:!!pradJauYra(k),istorija:[]};
       await irasytiUzduoti(u,"Sukurta iš pradinio sąrašo"+(k.kodelAtvira?" (Claude: "+k.kodelAtvira+")":"")+(ats?"; atsakingas "+ats:""));
@@ -843,7 +844,7 @@ async function pranesti(vardas,tekstas,nr){if(!vardas||!S.db)return;
   for(const id of vartotojaiPagalVarda(vardas)){if(id===S.me.id)continue;
     try{await S.db.collection("pranesimai").add({kam:id,tekstas,uzduotis:nr||"",kada:nowIso(),kas:kasAs(),perskaityta:false})}catch(e){console.warn("pranešimas",e)}}}
 function atsakingoPranesimai(u,senas,naujas){if((senas||"")===(naujas||""))return;
-  const apie=`${u.numeris} (${vardasBeKontakto(u.siuntejas)||u.siuntejas||""}, ${u.paslauga||"Kita"})`;
+  const apie=`${u.numeris} (${vardasBeKontakto(u.siuntejas)||u.siuntejas||""}, ${u.paslauga||KITA})`;
   if(naujas)pranesti(naujas,`Jums paskirta užduotis ${apie}${senas?" – perduota nuo "+senas:""}.`,u.numeris);
   if(senas)pranesti(senas,`Užduotis ${apie} perduota: ${naujas||"nepaskirta"}.`,u.numeris)}
 const prnPazymeti=()=>{const mano=new Set(manoPranesimai().map(p=>p.id));return Object.keys(S.f.prnPaz||{}).filter(id=>S.f.prnPaz[id]&&mano.has(id))};
@@ -1062,7 +1063,7 @@ document.addEventListener("submit",async e=>{
     const nr=await naujasNumeris(),d=new Date();
     const vardas=fd.vardas.trim(),siuntejas=kont&&norm(vardas)!==norm(kont)?`${vardas} (${kont})`:vardas||kont;
     const dub=visos().some(u=>atvira(u)&&norm(vardasBeKontakto(u.siuntejas))===norm(vardas)&&klientoRaktas(u.kontaktas)!==klientoRaktas(kont));
-    const u={numeris:nr,busena:ats&&ats===manoVardas()?"vykdoma":"nauja",atsakingas:ats||"",siuntejas,kontaktas:kont,laiskoTema:fd.tema.trim(),klausimas:fd.klausimas.trim(),paslauga:fd.paslauga||"Kita",saltinis:fd.saltinis,
+    const u={numeris:nr,busena:ats&&ats===manoVardas()?"vykdoma":"nauja",atsakingas:ats||"",siuntejas,kontaktas:kont,laiskoTema:fd.tema.trim(),klausimas:fd.klausimas.trim(),paslauga:fd.paslauga||KITA,saltinis:fd.saltinis,
       gavimoData:vData(d),gavimoLaikas:vLaikas(d),terminas:fd.terminas||"",terminoLaikas:tl,vizitoData:"",vizitoLaikas:"",sukurta:d.toISOString(),paskutinisVeiksmas:d.toISOString(),uzbaigta:"",pokalbioId:"",ankstesne:"",galimasDublikatas:dub,istorija:[]};
     await irasytiUzduoti(u,ist);atsakingoPranesimai(u,"",u.atsakingas);S.f.nauja={};toast("Sukurta "+nr);location.hash=nr.toLowerCase()}
   else if(f.classList.contains("bf")){if(!S.canEdit){toast("Neturite teisės");return}const k=f.dataset.k,v=bibForma(k);

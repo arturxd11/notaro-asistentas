@@ -27,7 +27,7 @@ Tikslas: surasti biuro pašte **atviras bylas** (neužbaigtas užklausas), kad j
    - ne atvira – aiškiai baigta (padėkojo po sandorio, persigalvojo, į paprastą klausimą atsakyta ir klientas daugiau nerašė).
    Jei abejoji – įtrauk (žmogus atmes).
 6. Kiekvienam kandidatui `db_write` set (be `ifVersion`, jei naujas) `pradinis/{raktas}`, kur `raktas` = paskutinio grupės laiško (pagal 4 punkto tvarką) `Message-ID` be `<` `>`, sutvarkytas kaip `laiskai` id (žr. `duomenu-schema.md`):
-   `{klientas, kontaktas, paslauga (viena iš nustatymų sąrašo, kitaip "Kita"), tema, klausimas (1 sakinys), kodelAtvira (1 sakinys), paskutinisLaiskas (ISO), paskutinisRase: "klientas"|"biuras", terminas: "YYYY-MM-DD"|null, laiskoId, pokalbioId, prasymoId, sprendimas: ""}`.
+   `{klientas, kontaktas, paslauga (viena iš nustatymų sąrašo, jei jis tuščias – iš `duomenu-schema.md`; neaišku – "Kitas veiksmas"), tema, klausimas (1 sakinys), kodelAtvira (1 sakinys), paskutinisLaiskas (ISO), paskutinisRase: "klientas"|"biuras", terminas: "YYYY-MM-DD"|null, laiskoId, pokalbioId, prasymoId, sprendimas: ""}`.
    - `laiskoId` = **paskutinio kliento** laiško grupėje `Message-ID` be `<` `>`, sutvarkytas kaip `laiskai` id. Iš jo programa sukurs užduotį, o priminimai (B6) atsakys būtent į šį laišką. Jei kliento laiško nėra – `""`.
    - `pokalbioId` = pirmo gijos laiško `Message-ID` be `<` `>` (kaip B1). Jei grupė sujungta iš kelių gijų ar atskirų laiškų – pirmo **grupės** laiško (pagal tvarką aukščiau) `Message-ID`.
    - `raktas` ir `laiskoId` – „paskutinis“ pagal tą pačią tvarką (grandinė, tada data).

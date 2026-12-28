@@ -20,7 +20,7 @@ Tai ta pati logika kaip `Laisku_rusiavimo_instrukcija_IMAP.md`, bet rezultatai r
    **NE PAGAL TEMĄ** (visai nesusiję su notaro biuru) – kaip įtartinas, tik `santrauka: "Laiškas ne pagal temą – užduotis nekuriama."`, `pagrindimas: "NE PAGAL TEMĄ: <apie ką>"`. Abejojant – apdorok įprastai.
 3. Perskaityk žinių bazę (`biblioteka`, tik patvirtintos temos).
 4. Kategorija: `atsakyta` (visiškai atitinka patvirtintą temą – juodraštis tik iš patvirtinto teksto), `papildyti` (iš dalies – juodraštis su `[PAPILDYTI: …]`), `darbuotojams` (temos nėra – juodraščio nėra). Į klausimus apie notarinių veiksmų prasmę ar pasekmes – visada `darbuotojams`. Juodraštis prasideda „Laba diena,“, be temos kodo. Kai kategorija `atsakyta` arba `papildyti` – `laiskai` dokumente įrašyk `temaKodas` = naudotos temos `kodas` (pvz. `T03`); `darbuotojams` – `temaKodas: ""`.
-   Nustatyk `paslauga` (iš `nustatymai/bendri.paslaugos`, jei tuščia – numatytasis sąrašas; neaišku – „Kita“), `terminas` (vizito ar sandorio data `YYYY-MM-DD`, kitaip `""`; savaitės dienos be datos pats neskaičiuok – ieškok datos dialogo laiškuose, nerandi – `""`), `vizitasAtsauktas`, `minimiLaikai`, `klientoVardas` (tik jei klientas pats nurodė), `raktazodziai` (3–10 lietuviškų žodžių mažosiomis, be vardų ir kontaktų), `dialogoSantrauka` (tik atsakymui gijoje: naujausia dialogo būklė, 1–3 sakiniai).
+   Nustatyk `paslauga` (iš `nustatymai/bendri.paslaugos`, jei tuščia – numatytasis sąrašas ir lentelė „Kada rinktis“ faile `duomenu-schema.md`; neaišku – „Kitas veiksmas“; konsultacija be konkretaus veiksmo – „Konsultacija (padėjėjas)“, o „Konsultacija (notaras)“ tik jei klientas tiesiogiai prašo notaro), `terminas` (vizito ar sandorio data `YYYY-MM-DD`, kitaip `""`; savaitės dienos be datos pats neskaičiuok – ieškok datos dialogo laiškuose, nerandi – `""`), `vizitasAtsauktas`, `minimiLaikai`, `klientoVardas` (tik jei klientas pats nurodė), `raktazodziai` (3–10 lietuviškų žodžių mažosiomis, be vardų ir kontaktų), `dialogoSantrauka` (tik atsakymui gijoje: naujausia dialogo būklė, 1–3 sakiniai).
 5. Juodraštis (jei reikia): `imap_save_draft` (`to` = Reply-To arba siuntėjas; `subject` = „Re: “ + tema be dvigubo Re; `inReplyTo`, `references`). Tada `imap_add_keyword` (`INBOX`, `uid`, raktažodis pagal kategoriją). **Niekada nesiųsk.**
 6. Užduotis (tik kategorijoms `atsakyta`, `papildyti`, `darbuotojams`) – žr. „Užduoties kūrimas ar papildymas“. Tada įrašyk `laiskai/{id}` (be `ifVersion`, nes naujas) su visais schemos laukais ir `uzduotis` = numeris.
 7. **Išsiųsti atsakymai** (kiekvieną kartą): `imap_list_folders` → aplankas su `specialUse` `\Sent`; laiškai per 24 val. klientams. Kiekvienam, kurio `issiusti/{id}` dar nėra:
@@ -42,12 +42,12 @@ Pagalbinės sąvokos:
 **T2 – ar tai ta pati byla** (tikrink iš eilės; tik atviros užduotys):
 1. Ta pati gija: `laiskai` su tuo pačiu `pokalbioId` turi `uzduotis`, ir ta užduotis atvira.
 2. Tas pats `kontaktas` (siuntėjo adresas) **ir** tas pats temos pagrindas (ne bendra tema), ir ne „kitas klientas“.
-3. Tas pats `kontaktas` **ir** ta pati konkreti `paslauga` (ne „Kita“), ir ne „kitas klientas“.
+3. Tas pats `kontaktas` **ir** ta pati konkreti `paslauga` (ne „Kitas veiksmas“ ir ne „Konsultacija (…)“), ir ne „kitas klientas“.
 
 **Jei byla rasta – papildyk** (`db_get` → `db_write update` su `ifVersion`):
 - `istorija` + `{kada: <laiško gauta>, kas: "Claude", tekstas: "Naujas kliento laiškas: „<tema>“"}`;
 - `paskutinisVeiksmas` = laiško `gauta`, jei vėlesnis;
-- `paslauga` – jei užduotyje „Kita“ arba tuščia, o laiške konkreti;
+- `paslauga` – jei užduotyje „Kitas veiksmas“, „Konsultacija (…)“ arba tuščia, o laiške konkreti;
 - `terminas` – jei užduotyje tuščias **arba** laiškas ne senesnis už `paskutinisVeiksmas`, ir data (ar laikas) kita: nauja data + `terminoLaikas` iš `minimiLaikai` tos dienos; istorijoje „Terminas pakeistas pagal kliento laišką: <buvo> → <dabar>“ arba „Naujas terminas pagal kliento laišką: <dabar>“;
 - `vizitasAtsauktas` ir naujos datos nėra, terminas buvo, laiškas ne senesnis už `paskutinisVeiksmas` → `terminas`/`terminoLaikas` = `""`, istorijoje „Vizitas atšauktas pagal kliento laišką, terminas nuimtas (buvo <…>)“;
 - `klausimas` = `dialogoSantrauka` (≤600 simb.), jei ji yra ir laiškas ne senesnis už `paskutinisVeiksmas`;
@@ -55,7 +55,7 @@ Pagalbinės sąvokos:
 
 **Jei bylos nėra – nauja užduotis:**
 1. Numeris: `db_query uzduotys` su `where numeris >= "U-<metai>-"` ir `numeris < "U-<metai>-~"`, `orderBy -numeris`, `limit 1` → didžiausias + 1 (4 skaitmenys). Jei `db_write` atmeta (toks jau yra) – imk kitą numerį.
-2. `ankstesne` = naujausia **užbaigta** to paties kontakto užduotis su ta pačia paslauga (arba bet kuri, jei paslauga „Kita“); tada `klausimas` prasideda „Pakartotinis kreipimasis (ankstesnė U-…). “.
+2. `ankstesne` = naujausia **užbaigta** to paties kontakto užduotis su ta pačia paslauga (arba bet kuri, jei paslauga „Kitas veiksmas“ ar „Konsultacija (…)“); tada `klausimas` prasideda „Pakartotinis kreipimasis (ankstesnė U-…). “.
 3. `siuntejas` = „<klientoVardas arba siuntėjo vardas> (<adresas>)“ arba tik adresas.
 4. **T3 atsakingas:** a) to paties kontakto atviros užduotys turi vieną atsakingą → jis (istorijoje „atsakingas: <vardas> (T3: tvarko kitą šio kliento užduotį)“); kelis skirtingus → nepaskirta (istorijoje „Kelios šio kliento užduotys skirtingiems darbuotojams – skiria administratorius“); **Nedarbo dienos:** prieš skirdamas pagal T3 perskaityk `db_list nedarbo`; jei T3 rastas žmogus šiandien nedirba (žr. `duomenu-schema.md`) – nepaskirk (istorijoje „T3: <vardas> nedirba iki <iki> – skiria administratorius“). b) kitaip – paskutinė užbaigta to paties kontakto užduotis per 2 metus → jos atsakingas („T3: tvarkė ankstesnę šio kliento bylą“); c) kitaip – nepaskirta.
    Kai T3 paskiria atsakingą – programoje pranešk jam: `pranesimai` (auto id) `{kam: <vartotojo id, kurio nustatymai/roles registroVardas = atsakingas>, tekstas: "Jums paskirta užduotis <numeris> (<klientas>, <paslauga>) – Claude (T3).", uzduotis: <numeris>, kada: <dabar>, kas: "Claude", perskaityta: false}`. Jei toks vartotojas nerastas – praleisk.
