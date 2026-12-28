@@ -1,0 +1,12 @@
+{
+  "zmones": [
+    { "raktas": "laukia-1", "role": "administratorius", "pareigos": "Administratorė", "vardas": "Aistė Grublytė", "elPastas": "info@inotaras.lt" },
+    { "raktas": "laukia-2", "role": "padejeja", "pareigos": "Notaro padėjėja", "vardas": "Kornelija Kotikova", "elPastas": "info1@inotaras.lt" },
+    { "raktas": "laukia-3", "role": "padejeja", "pareigos": "Notaro padėjėja", "vardas": "Sandra Kalniūtė", "elPastas": "info2@inotaras.lt" },
+    { "raktas": "laukia-4", "role": "padejeja", "pareigos": "Notaro padėjėja", "vardas": "Ugnė Drungilaitė", "elPastas": "info3@inotaras.lt" },
+    { "raktas": "laukia-5", "role": "padejeja", "pareigos": "Notaro padėjėja", "vardas": "", "elPastas": "info4@inotaras.lt" },
+    { "raktas": "laukia-6", "role": "sekretore", "pareigos": "Sekretorė", "vardas": "", "elPastas": "info5@inotaras.lt" },
+    { "raktas": "laukia-7", "role": "sekretore", "pareigos": "Sekretorė", "vardas": "", "elPastas": "" },
+    { "raktas": "laukia-8", "role": "notaras", "pareigos": "Notaras", "vardas": "", "elPastas": "notaras@inotaras.lt" }
+  ]
+}

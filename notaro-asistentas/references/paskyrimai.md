@@ -5,7 +5,7 @@ Tikslas: kai užduočiai paskiriamas (ar pakeičiamas) atsakingas, išsiųsti ja
 ## Eiga
 0. Laiko komanda (SKILL.md 2 taisyklė).
 1. `db_get busena/paskyrimai` → `zinoma` (`{numeris: atsakingas}`). Jei dokumento ar lauko nėra – **pirmas paleidimas**: įrašyk `zinoma` = visų atvirų užduočių dabartiniai atsakingi, nieko nesiųsk (kad nebūtų pranešimų lavinos), pereik į 6.
-2. `db_query uzduotys` (`where busena not-in ["atlikta","atsaukta"]`, puslapiais). Paskyrimas = užduotis, kurios `atsakingas` netuščias ir skiriasi nuo `zinoma[numeris]`.
+2. `db_query uzduotys` (`where busena not-in ["atlikta","atsaukta","atsisake_biuras"]`, puslapiais). Paskyrimas = užduotis, kurios `atsakingas` netuščias ir skiriasi nuo `zinoma[numeris]`.
 3. Kiekvienam paskyrimui:
    - **Pats pasiėmė?** Paskutinis istorijos įrašas apie `atsakingas` padarytas paties to žmogaus → nesiųsk, tik atnaujink `zinoma`. „Pats“ yra tik du atvejai: istorijos `kas` = jo profilio `vardas` arba jo registro vardas (pakeitė programoje), arba `kas` = `Claude (<jo vardas>)` (jis pats paprašė Claude pokalbyje). `kas` = `Claude` (automatinis paskyrimas) arba `Claude (<kito žmogaus vardas>)` arba kito žmogaus vardas – tai NE „pats“, pranešimą siųsk.
    - Gavėjas: `nustatymai/roles.vartotojai` įrašas su `registroVardas` = atsakingas → jo `elPastas` (įrašė administratorius); jei jo nėra – `profiliai/{id}.elPastas`. Jei toks yra ir atrodo kaip teisingas el. paštas – **siųsti**. Kitaip – **juodraštis** vadovams: visų vartotojų su role `notaras` ir `administratorius` el. paštai (tokia pat tvarka: `roles.vartotojai[id].elPastas`, kitaip `profiliai/{id}.elPastas`).

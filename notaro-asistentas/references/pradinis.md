@@ -8,7 +8,7 @@ Tikslas: surasti biuro pašte **atviras bylas** (neužbaigtas užklausas), kad j
 
 ## Eiga
 1. `db_get busena/pradinis` → įsimink `version`, `prasymoId`, `savaites` (jei nėra – 4). `db_write` update su `ifVersion`: `{busena: "vykdoma", pradeta: <dabar>}`. Jei įrašyti nepavyko (kitas jau vykdo) – sustok.
-2. Perskaityk `uzduotys` (`db_list`). Klientai (kontaktai), kurie jau turi **atvirą** užduotį (būsena ne `atlikta` ir ne `atsaukta`), kandidatais nebūna. Taip pat praleisk kontaktus, kurie jau yra `pradinis` kolekcijoje be sprendimo (`sprendimas` tuščias) – nedubliuok.
+2. Perskaityk `uzduotys` (`db_list`). Klientai (kontaktai), kurie jau turi **atvirą** užduotį (būsena ne `atlikta`, ne `atsaukta` ir ne `atsisake_biuras`), kandidatais nebūna. Taip pat praleisk kontaktus, kurie jau yra `pradinis` kolekcijoje be sprendimo (`sprendimas` tuščias) – nedubliuok.
 3. `imap_connect` (`biuras`). Laiškai per `savaites` savaičių: `imap_search_emails` (`since`), aplankai `INBOX` ir `\Sent` (aplanką rask per `imap_list_folders` pagal `specialUse`).
    - **Visada nurodyk `limit: 200`** (numatytasis – tik 50). Jei grąžinta lygiai tiek, kiek `limit` – laiškų gali būti daugiau: ieškok dalimis (pvz. po savaitę su `since` ir `before`), kol kiekviena dalis grąžins mažiau nei `limit`. Į `perziureta` rašyk tikrą peržiūrėtų laiškų skaičių.
    - Tekstui: `includeBody: true` su `bodyMaxLength` (pvz. 3000); `Sent` laiško tekstą, jei jo nėra, imk `imap_get_email` su `folder` = Sent aplanko pavadinimu.

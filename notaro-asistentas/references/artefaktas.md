@@ -23,13 +23,16 @@
 
 ## Teisės (kas ką gali)
 - Savininkas ir „Editor“ (admin lygis) – viską, įskaitant `nustatymai`, `busena`. Notarui ir administratoriui duok „Editor“.
-- „Contributor“ (interact) – užduotis, laiškus, logus, savo profilį. Darbuotojams duok „Contributor“.
-- Programos rolės (notaras / administratorius / darbuotojas) – `nustatymai/roles`, keičiamos puslapyje „Nustatymai“. Savininkas be įrašo = administratorius.
+- „Contributor“ (interact) – užduotis, laiškus, logus, savo profilį. Visiems kitiems (padėjėjoms, sekretorėms, darbuotojams) duok „Contributor“.
+- Programos rolės (`ROLES`: notaras / administratorius / padejeja „Notaro padėjėja“ / sekretore „Sekretorė“ / darbuotojas) – `nustatymai/roles`, keičiamos puslapyje „Nustatymai“. Vadovų teises (`vadovas()`) turi tik notaras ir administratorius, visi kiti – darbuotojo. Savininkas be įrašo = administratorius.
+- Dar neprisijungę biuro žmonės – tame pačiame dokumente su raktu `laukia-<n>` (`laukiantys()`), lentelėje „Vartotojai ir rolės“ pažymėti „Dar neprisijungė“. Prisijungusį žmogų `atpazintas(id)` tik pasiūlo pagal el. paštą ar vardą; susieja administratorius mygtuku „Išsaugoti roles“.
 
 ## Puslapiai (hash maršrutai)
 `#uzduotys`, `#u-2026-0001` (kortelė), `#nauja`, `#laiskai`, `#klientai`, `#klientas`, `#paieska`, `#ataskaita`, `#zurnalas`, `#logai`, `#nustatymai`, `#pradinis` (Pradinis sąrašas – mygtukas puslapyje Užduotys, tik vadovams), `#nustatymai` (mygtukas „⚙️ Nustatymai“ antraštėje, kairiau nuo vartotojo vardo; meniu juostoje jo nėra), `#nedarbo` (Mano nedarbo dienos – mygtukas antraštėje, mato visi; vadovai ten mato ir visų sąrašą), `#naujienos` (pranešimai – mygtukas antraštėje), `#kalendorius` (savaitės vizitai + Outlook užimtumas, mato visi), `#biblioteka` (atsakymų biblioteka, mato visi, keičia tik Editor). `#ataskaita`, `#zurnalas`, `#logai`, `#nustatymai`, `#pradinis` – tik notarui ir administratoriui.
 
-Užduočių lentelės (`uzdLentele`, visur): rikiavimas paspaudus antraštes Nr. / Gauta / Terminas (numatyta – Gauta mažėjančia, įsimenama `localStorage` „notaro_rikiavimas“); kas gali keisti užduotį (`galiKeisti`), tam lentelėje atsakingas, būsena (be „Atšaukta“) ir terminas keičiami tiesiogiai – istorijoje „… (lentelėje)“, pranešimai kaip kortelėje.
+Užduočių lentelės (`uzdLentele`, visur): rikiavimas paspaudus antraštes Nr. / Gauta / Terminas (numatyta – Gauta mažėjančia, įsimenama `localStorage` „notaro_rikiavimas“); kas gali keisti užduotį (`galiKeisti`), tam lentelėje atsakingas, būsena (be „Atsisakė klientas“ ir „Atsisakė notaro biuras“ – jos tik kortelėje, su priežastimi) ir terminas keičiami tiesiogiai – istorijoje „… (lentelėje)“, pranešimai kaip kortelėje.
+
+Būsenos: raktai – `BUSENOS`, rodomas sąrašas – `VISOS_BUSENOS`; „Nepradėta rengti…“ skaičiuoja `rodomaBusena(u)`. `irasytiUzduoti` pati įrašo `busenaKada` ir išvalo `siuloma`, kai būsena pasikeičia. Blokas „Reikia jūsų atsakymo“ (`vReikiaAtsakymo`, sąrašo viršuje ir kortelėje): po vizito dienos klausia „Patvirtinta / Neatvyko“, rodo Claude pasiūlymus (`siuloma`).
 
 Paieška: mygtukas „Klausti DI“ – `sample` (modelTier quick) su puslapio įrankiais `ieskoti_uzduociu`, `uzduoties_informacija`, `ieskoti_laisku`, `biblioteka`; atsako tik pagal programos duomenis, be teisinių patarimų; ribos – žiūrovo Claude paskyros. Mygtukas paslepiamas, jei `sample` = null.
 

@@ -13,7 +13,7 @@ Atidarykite Claude › skirtukas **Code** › naujas pokalbis ir parašykite:
 
 > Įdiek programą pagal šios saugyklos README: https://github.com/arturxd11/notaro-asistentas
 
-Claude pats atsisiųs saugyklą, nukopijuos skilą ir pradės įdiegimą. Jums reikės: prisijungti prie GitHub (jei atsidarys langas), įjungti režimą **Auto**, kai Claude paprašys, ir pačiam įvesti pašto slaptažodį (žr. rankinio įdiegimo 4–5 punktus).
+Claude pats atsisiųs saugyklą, nukopijuos skilą ir pradės įdiegimą. Jums reikės: prisijungti prie GitHub (jei atsidarys langas), atsakyti į du klausimus apie biuro žmones (ar įrašyti žinomus vardus ir ar žinote trūkstamus vardus bei el. paštus), įjungti režimą **Auto**, kai Claude paprašys, ir pačiam įvesti pašto slaptažodį (žr. rankinio įdiegimo 4–5 punktus).
 
 ## Instrukcija Claude (kai žmogus prašo įdiegti pagal šią saugyklą)
 Kalbėk žmogaus kalba. Komandas vykdyk PowerShell po vieną, iš eilės. Jei komanda nepavyko – sustok ir pasakyk, kas neveikia. Slaptažodžių ir prisijungimo kodų neprašyk ir neįvedinėk.
@@ -66,7 +66,7 @@ Kalbėk žmogaus kalba. Komandas vykdyk PowerShell po vieną, iš eilės. Jei ko
    ```
 3. Atidarykite Claude › skirtukas **Code** › naujas pokalbis ir parašykite:
    **`Notaro asistentas: įdiek programą`**
-4. Claude sukurs jūsų programą, užpildys pradinius duomenis, paprašys pokalbyje įjungti leidimų režimą **Auto** ir sukurs 4 užduotis (išjungtas, Auto režimu), tada paprašys prijungti paštą: uždaryti Claude, paleisti `Paleisti.bat`, įvesti paskyrą **`biuras`**, adresą ir slaptažodį (slaptažodį įvedate tik jūs).
+4. Claude sukurs jūsų programą, užpildys pradinius duomenis, paklaus, ar įrašyti biuro žmones į registrą (kurių vardo nežinote – bus įrašyta tik rolė), paprašys pokalbyje įjungti leidimų režimą **Auto** ir sukurs 4 užduotis (išjungtas, Auto režimu), tada paprašys prijungti paštą: uždaryti Claude, paleisti `Paleisti.bat`, įvesti paskyrą **`biuras`**, adresą ir slaptažodį (slaptažodį įvedate tik jūs).
 5. Vėl atidarykite Claude › Code: **`Notaro asistentas: tęsk įdiegimą`**. Claude patikrins paštą ir parašys, ką daryti toliau (bendrinimas, nustatymai, užduočių įjungimas).
 
 ## Kas yra viduje
@@ -78,6 +78,7 @@ Kalbėk žmogaus kalba. Komandas vykdyk PowerShell po vieną, iš eilės. Jei ko
 | `notaro-asistentas/assets/index.html` | programos (artefakto) puslapis |
 | `notaro-asistentas/assets/deklaracija.json` | programos galimybės (duomenų bazė, teisės) |
 | `notaro-asistentas/assets/biblioteka.json` | atsakymų bibliotekos temos T01–T10 (be atsakymų) |
+| `notaro-asistentas/assets/biuro_zmones.json` | biuro žmonės: rolės, vardai, el. paštai (įrašomi diegiant, tik žmogui patvirtinus) |
 | `notaro-asistentas/assets/uzduotys/` | 4 Claude užduočių tekstai ir tvarkaraščiai |
 | `notaro-asistentas/assets/pasto_prijungimas/` | pašto prijungimo langas + pašto serveris (zip) |
 

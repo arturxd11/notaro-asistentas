@@ -10,6 +10,8 @@ Ataskaitoje (jei rašoma) pridėk eilutę „Šiandien nedirba: …“ pagal `ne
    - **Pradelstos:** `terminas` < šiandien.
    - **Šiandien:** `terminas` arba `vizitoData` = šiandien (su laiku).
    - **Nepaskirtos:** `atsakingas` tuščias.
+   - **Nepradėta rengti:** `busena` = `nauja`, darbo dienos nuo `gavimoData` (kaip `duomenu-schema.md` „Būsenos“): kiek ilgiau kaip 1, kiek ilgiau kaip 3, kiek ilgiau kaip 5 d. d. (kiekviena užduotis tik vienoje – didžiausioje – grupėje).
+   - **Po vizito neatsakyta:** `busena` = `vizitas_suplanuotas` ir `vizitoData` < šiandien (žmogus dar nepaspaudė „Patvirtinta“ ar „Neatvyko“).
    - **Be veiksmo ≥ 3 darbo dienas:** nuo `paskutinisVeiksmas` (darbo dienos be savaitgalių ir švenčių).
    - **Vakar gauta / vakar užbaigta** (skaičiai).
 2. Ataskaitos tekstas (lietuviškai, trumpai, sąrašai po atsakingus, su numeriais, be jautrių duomenų), pvz.:
@@ -20,6 +22,8 @@ Ataskaitoje (jei rašoma) pridėk eilutę „Šiandien nedirba: …“ pagal `ne
    Pradelstos (3):
    - Ona: U-2026-0012 Paveldėjimas (terminas 12-15) …
    Šiandien (2): …
+   Nepradėta rengti: ilgiau kaip 1 d. d. – 3, ilgiau kaip 3 d. d. – 2, ilgiau kaip 5 d. d. – 1 (numeriai)
+   Po vizito neatsakyta (1): …
    Be veiksmo ≥3 d. d. (4): …
    ```
    Įrašyk `busena/rytine` (merge) `{paskutinis, ataskaita, rezultatas: "<1 sakinys>", klaidos, ijungta: true}`.

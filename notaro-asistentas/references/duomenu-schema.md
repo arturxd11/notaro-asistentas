@@ -17,7 +17,10 @@ Dokumento id = numeris, pvz. `U-2026-0007` (metai + 4 skaitmenys, iš eilės per
 | Laukas | Reikšmė |
 |---|---|
 | `numeris` | tas pats kaip id |
-| `busena` | `nauja` · `vykdoma` · `laukiama_kliento` · `vizitas_suplanuotas` · `atlikta` · `atsaukta` |
+| `busena` | viena iš raktų lentelėje „Būsenos“ (žemiau) |
+| `busenaKada` | ISO laikas, nuo kada galioja būsena: žmogaus pakeitimas – tas momentas; Claude pakeitimas – **laiško** laikas. Senose užduotyse gali nebūti |
+| `busenaPriesVizita` | būsena prieš suplanuojant vizitą (programa į ją grįžta, kai vizitas atšaukiamas) arba `""` |
+| `siuloma` | Claude pasiūlymas, kurį tvirtina žmogus: `{busena, priezastis, kada}` arba `null`. Programa rodo „Reikia jūsų atsakymo“ su mygtukais |
 | `atsakingas` | vardas iš `nustatymai/bendri.atsakingi` arba `""` (nepaskirta) |
 | `siuntejas` | klientas su kontaktu: `Jonas Petraitis (jonas@x.lt)` arba tik kontaktas |
 | `kontaktas` | el. paštas mažosiomis arba telefonas |
@@ -29,7 +32,7 @@ Dokumento id = numeris, pvz. `U-2026-0007` (metai + 4 skaitmenys, iš eilės per
 | `terminas`, `terminoLaikas` | `YYYY-MM-DD` / `HH:MM` arba `""` |
 | `vizitoData`, `vizitoLaikas` | `YYYY-MM-DD` / `HH:MM` arba `""` |
 | `sukurta`, `atnaujinta`, `paskutinisVeiksmas` | ISO laikas |
-| `uzbaigta` | ISO laikas, kai tapo `atlikta`/`atsaukta`, kitaip `""` |
+| `uzbaigta` | ISO laikas, kai užduotis tapo uždaryta (`atlikta`/`atsaukta`/`atsisake_biuras`), kitaip `""` |
 | `pokalbioId` | pirmo laiško gijos šaknis arba `""` |
 | `laiskoId` | pirmo laiško dokumento id `laiskai/…` arba `""` |
 | `ankstesne` | ankstesnės užbaigtos to paties kliento užduoties numeris arba `""` |
@@ -67,7 +70,25 @@ Numatytosios paslaugos (biuro sąrašas nuo 2026-12-28; pavadinimus rašyk **tik
 
 Rinkis pagal veiksmą, kurio klientas nori, o ne pagal klausimo formą: „kokių dokumentų reikia testamentui?“ – `Testamentas`, ne konsultacija. Jei prašoma kelių paslaugų – pagrindinė, kitas paminėk `klausimas`. **Nekonkrečios paslaugos** (pagal jas bylos nesujungiamos): `Kitas veiksmas`, `Konsultacija (notaras)`, `Konsultacija (padėjėjas)`.
 
-Atvira užduotis = `busena` ne `atlikta` ir ne `atsaukta`.
+### Būsenos (biuro sąrašas nuo 2026-12-28)
+DB saugomas **raktas**, žmonėms ir istorijoje rašomas **pavadinimas**.
+
+| Raktas | Pavadinimas | Kada atsiranda |
+|---|---|---|
+| `nauja` | Nauja | užduotis sukurta |
+| `vykdoma` | Pradėta rengti darbuotojo | darbuotojas pasiėmė, įrašė pastabą, atsakė klientui arba paspaudė „Pradėti rengti“ |
+| `atideta` | Atidėta | klientas prašo atidėti be naujos datos (jei vizitas dar bus – Claude tik siūlo, nes vizitą reikia nuimti programoje); klientas neatvyko |
+| `atsaukta` | Atsisakė klientas | **uždaryta**; Claude tik siūlo, tvirtina žmogus |
+| `atsisake_biuras` | Atsisakė notaro biuras | **uždaryta**; Claude tik siūlo, tvirtina žmogus |
+| `laukiama_kliento` | Laukiama dokumentų iš kliento | biuras laiške paprašė dokumentų ar duomenų |
+| `parengta` | Parengta pasirašymui | biuras laiške parašė, kad dokumentai parengti, arba paspaustas mygtukas |
+| `vizitas_suplanuotas` | Paskirtas vizitas | programoje parinktas vizito laikas |
+| `atlikta` | Patvirtinta | **uždaryta**; po vizito dienos žmogus paspaudžia „Patvirtinta“ |
+
+**„Nepradėta rengti (ilgiau kaip 1 / 3 / 5 d.d.)“** – ne atskiras raktas ir į DB **nerašoma**. Tai `busena` = `nauja`, kai nuo `gavimoData` praėjo **daugiau kaip** 1 / 3 / 5 darbo dienos (gavimo diena neskaičiuojama, šiandiena skaičiuojama; be savaitgalių, Lietuvos švenčių ir `nustatymai/bendri.nedarbo`). Pvz. gauta antradienį: ketvirtadienį jau 2 d. d. → „ilgiau kaip 1 d.d.“. Rašydamas žmogui (pokalbis, ataskaita) naudok šį pavadinimą vietoj „Nauja“.
+
+Uždaryta užduotis = `busena` yra `atlikta`, `atsaukta` arba `atsisake_biuras`. Atvira užduotis = visos kitos.
+Keisdamas `busena` visada kartu keisk `busenaKada` ir įrašyk `siuloma: null`; istorijoje „būsena: <buvęs pavadinimas> → <naujas pavadinimas> (<priežastis>)“.
 
 ## `laiskai/{id}` – apdorotas laiškas
 Id = `Message-ID` be `<>`, netinkami simboliai → `_` (žr. aukščiau).
@@ -78,10 +99,12 @@ Id = `Message-ID` be `<>`, netinkami simboliai → `_` (žr. aukščiau).
 Id kaip laiškų. Laukai: `kada` (ISO), `gavejai`, `tema`, `uzduotis` (numeris arba `""`). Tik tam, kad to paties laiško nekeltum du kartus. Senesnius nei 90 d. trina rytinė užduotis.
 
 ## `nustatymai/bendri` (rašo tik savininkas / Redaktorius)
-`atsakingi` (registro vardai), `paslaugos`, `nedarbo` (papildomos nedarbo dienos), `onedrive` (`{driveId, itemId, name, webUrl}`), `kalendorius` (`{ijungta, savininkas, nuo, iki, trukme, savaitgaliai}` – žr. kalendorius.md). `archyvasPoDienu` (skaičius 7–3650 arba `null`): užduotis su būsena `atlikta`/`atsaukta`, kurios `uzbaigta` senesnė nei tiek dienų, laikoma **archyvuota** – programoje rodoma tik skirtuke „Archyvas“ ir tik peržiūrai. Laukas `archyvuota` nesaugomas – skaičiuojama.
+`atsakingi` (registro vardai), `paslaugos`, `nedarbo` (papildomos nedarbo dienos), `onedrive` (`{driveId, itemId, name, webUrl}`), `kalendorius` (`{ijungta, savininkas, nuo, iki, trukme, savaitgaliai}` – žr. kalendorius.md). `archyvasPoDienu` (skaičius 7–3650 arba `null`): uždaryta užduotis (`atlikta`/`atsaukta`/`atsisake_biuras`), kurios `uzbaigta` senesnė nei tiek dienų, laikoma **archyvuota** – programoje rodoma tik skirtuke „Archyvas“ ir tik peržiūrai. Laukas `archyvuota` nesaugomas – skaičiuojama.
 
 ## `nustatymai/roles`
-`vartotojai`: `{ <vartotojo id>: {role: "notaras"|"administratorius"|"darbuotojas", registroVardas: "<vardas iš atsakingi>", elPastas?: "<el. paštas, jei įrašė administratorius>"} }`.
+`vartotojai`: `{ <vartotojo id>: {role: "notaras"|"administratorius"|"padejeja"|"sekretore"|"darbuotojas", registroVardas: "<vardas iš atsakingi>", elPastas?: "<el. paštas, jei įrašė administratorius>"} }`.
+- `padejeja` = „Notaro padėjėja“, `sekretore` = „Sekretorė“: teisės ir taisyklės tokios pat kaip `darbuotojas`, skiriasi tik rodomas pavadinimas. Vadovai – tik `notaras` ir `administratorius`.
+- Id **`laukia-<n>`** – biuro žmogus, kuris programos dar neatidarė (įrašo įdiegimas, D režimas). Jo `role`, `registroVardas` ir `elPastas` naudok kaip visų kitų (laiškams apie paskyrimus, priminimams, ataskaitai, kalendoriui). `registroVardas: ""` – žinoma tik rolė: praleisk. **`pranesimai` (Naujienos) tokiam id nerašyk** – jų niekas neperskaitytų. Kai žmogus prisijungia ir administratorius išsaugo roles, programa įrašą perkelia į tikrą vartotojo id. Claude šių įrašų (išskyrus įdiegimą) nekeičia.
 
 ## `profiliai/{vartotojo id}`
 `vardas`, `elPastas`, `pirmas`. Kiekvienas žmogus įrašo save pats, kai atidaro programą.
@@ -121,7 +144,7 @@ Id `VP-<numeris>-<laikas36>`. Rašo programa (žmogus pasirinko laiką), vykdo C
 Užduotyje: `vizitoData`, `vizitoLaikas` (nustato programa), `kalendoriausIvykioId` (nustato Claude).
 
 ## `pranesimai/{auto id}` – pranešimai programoje („Naujienos“)
-`{kam: <vartotojo id>, tekstas, uzduotis, nuoroda?, kada, kas, perskaityta, perskaityta_kada}`. `nuoroda` – programos puslapis be „#“ (pvz. `ataskaita`), rodomas kaip „Atidaryti“, kai `uzduotis` tuščia. Programa rašo, kai žmogus paskiria / perduoda užduotį (naujam ir ankstesniam atsakingam, ne sau). Claude rašo T3 ir kitiems automatiniams paskyrimams, popietės priminimams (B6: „Rytoj … jūsų klientai“), rytinei ataskaitai vadovams (B3: „Rytinė ataskaita …“, id `p-<YYYYMMDD>-rytine-<id>`) bei nepavykusiems vizitams. Senesnius nei 90 d. trina rytinė užduotis.
+`{kam: <vartotojo id>, tekstas, uzduotis, nuoroda?, kada, kas, perskaityta, perskaityta_kada}`. `nuoroda` – programos puslapis be „#“ (pvz. `ataskaita`), rodomas kaip „Atidaryti“, kai `uzduotis` tuščia. Programa rašo, kai žmogus paskiria / perduoda užduotį (naujam ir ankstesniam atsakingam, ne sau). Claude rašo T3 ir kitiems automatiniams paskyrimams, būsenos pasiūlymams (B1, laukas `siuloma`), popietės priminimams (B6: „Rytoj … jūsų klientai“), rytinei ataskaitai vadovams (B3: „Rytinė ataskaita …“, id `p-<YYYYMMDD>-rytine-<id>`) bei nepavykusiems vizitams. Senesnius nei 90 d. trina rytinė užduotis.
 
 ## `biblioteka/{kodas}` – atsakymų biblioteka
 `{kodas (T01…), pavadinimas, raktazodziai, atsakymas, papildyti, nuoroda, patvirtino, data, busena (patvirtinta|juodrastis|pasiulymas), siule, pagrindimas, atnaujinta, kas}`. Rašo tik Redaktorius (admin) ir Claude. **Claude naudoja tik temas su netuščiu `patvirtino` ir `busena` ≠ `pasiulymas`.** Claude kuria tik pasiūlymus (`biblioteka/P-<YYYYMMDD>-<n>`, `busena: "pasiulymas"`); patvirtinus programa perkelia juos į naują `T..` kodą. Naudojimas skaičiuojamas pagal `laiskai.temaKodas`.
