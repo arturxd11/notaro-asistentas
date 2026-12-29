@@ -170,12 +170,12 @@ Paslaugų yra daug, todėl patogiau daryti vieną spalvą **grupei**. Kiekvienai
 
 | Grupė | Spalva (pavyzdys) | Ką rašyti į „Search for the word(s)“ |
 |---|---|---|
-| Paveldėjimas | Violetinė | `Testamentas, Palikimo, Paveldėjim` |
-| Šeima | Rožinė | `Skyrybos, Vedybų sutartis, Turto padalijimas` |
-| Turtas | Mėlyna | `NT pardavimas, NT kitas, Dovanojimas, Hipotek` |
-| Įgaliojimai | Žalia | `Įgaliojimas, Sutikimas` |
-| Konsultacijos | Geltona | `Konsultacija` |
-| Kiti dokumentai | Oranžinė | `Vekselis, Vykdomasis, Nuorašas, Pakvitavimas, Pakeitimai sutarčių` |
+| Paveldėjimas | Violetinė | `[Testamentas], [Palikimo], [Paveldėjim]` |
+| Šeima | Rožinė | `[Skyrybos], [Vedybų sutartis], [Turto padalijimas]` |
+| Turtas | Mėlyna | `[NT pardavimas], [NT kitas], [Dovanojimas], [Hipotek]` |
+| Įgaliojimai | Žalia | `[Įgaliojimas], [Sutikimas]` |
+| Konsultacijos | Geltona | `[Konsultacija]` |
+| Kiti dokumentai | Oranžinė | `[Vekselis], [Vykdomasis], [Nuorašas], [Pakvitavimas], [Pakeitimai sutarčių]` |
 
 Kai kurie žodžiai parašyti ne iki galo, pavyzdžiui, `Paveldėjim`. Taip ir turi būti: tada tinka ir „Paveldėjimo“, ir „Paveldėjime“.
 
